@@ -1,0 +1,25 @@
+services:
+  qitu:
+    build: .
+    restart: unless-stopped
+    env_file: .env
+    environment:
+      PORT: 3000
+      DATA_DIR: /data
+    volumes:
+      - qitu-data:/data
+    ports:
+      - "127.0.0.1:3000:3000"
+  caddy:
+    image: caddy:2
+    restart: unless-stopped
+    depends_on: [qitu]
+    ports: ["80:80", "443:443"]
+    volumes:
+      - ./Caddyfile:/etc/caddy/Caddyfile:ro
+      - caddy-data:/data
+      - caddy-config:/config
+volumes:
+  qitu-data:
+  caddy-data:
+  caddy-config:

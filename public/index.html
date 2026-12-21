@@ -1,0 +1,738 @@
+<!doctype html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>栖图 Qitu</title><meta name="description" content="栖图 Qitu — 自部署图床，上传图片，拿到直链。个人版免费开源，专业版一次买断。"><link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 48 48'%3E%3Crect x='5' y='5' width='38' height='38' rx='9' fill='none' stroke='%23556b2f' stroke-width='3.4'/%3E%3Ccircle cx='33' cy='16' r='4.4' fill='%23556b2f'/%3E%3Cpath d='M9 38 L21 24 L28 31 L33 26 L40 38 Z' fill='%23556b2f'/%3E%3C/svg%3E"><script>(function(){try{var t=localStorage.getItem('qitu-theme');if(t!=='dark'&&t!=='light')t=matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light';document.documentElement.dataset.theme=t}catch(e){document.documentElement.dataset.theme='light'}})();</script><style>
+:root{color-scheme:light;
+--bg:#faf8f3;--surface:#fffdf8;--surface2:#f3efe4;--elevated:#fffdf8;
+--text:#1c1a15;--text2:#454033;--muted:#77705f;--faint:#a39a86;
+--border:#e6e0d0;--border2:#d5cdb6;--line:#ede8da;
+--accent:#556b2f;--accent-hover:#465a26;--accent-soft:#ccd6ae;--accent-bg:#eef1e2;--accent-text:#465a26;
+--drop-over:#f2f4e8;--warn-bg:#fdf3e0;--warn-text:#92600a;--thumb:#efe9db;
+--toast-bg:#1c1a15;--toast-text:#faf8f3;
+--shadow-sm:0 1px 2px rgba(23,26,29,.05);
+--shadow-md:0 4px 16px rgba(23,26,29,.07),0 1px 3px rgba(23,26,29,.05);
+--shadow-lg:0 24px 56px rgba(23,26,29,.16),0 4px 14px rgba(23,26,29,.08);
+--shadow:var(--shadow-lg);
+--ring:0 0 0 3px rgba(85,107,47,.20);
+--nav-bg:rgba(250,248,243,.9)}
+[data-theme="dark"]{color-scheme:dark;
+--bg:#161511;--surface:#1f1d17;--surface2:#29261e;--elevated:#2a271f;
+--text:#f0ead9;--text2:#d8d0ba;--muted:#a89f88;--faint:#7d7663;
+--border:#353126;--border2:#4a4433;--line:#2b2820;
+--accent:#a8b87a;--accent-hover:#bccb92;--accent-soft:#4a552f;--accent-bg:#2c331f;--accent-text:#c3d199;
+--drop-over:#232a18;--warn-bg:#33270e;--warn-text:#f0be5a;--thumb:#29261e;
+--toast-bg:#f0ead9;--toast-text:#1c1a15;
+--shadow-sm:0 1px 2px rgba(0,0,0,.3);
+--shadow-md:0 6px 20px rgba(0,0,0,.35),0 1px 3px rgba(0,0,0,.3);
+--shadow-lg:0 28px 64px rgba(0,0,0,.55),0 4px 14px rgba(0,0,0,.4);
+--shadow:var(--shadow-lg);
+--ring:0 0 0 3px rgba(168,184,122,.28);
+--nav-bg:rgba(22,21,17,.9)}
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;font-family:-apple-system,BlinkMacSystemFont,"Segoe UI","PingFang SC","Hiragino Sans GB","Microsoft YaHei",sans-serif;
+font-size:15px;line-height:1.6;color:var(--text);background:var(--bg);
+-webkit-font-smoothing:antialiased;text-rendering:optimizeLegibility;font-variant-numeric:tabular-nums}
+::selection{background:var(--accent-soft)}
+a{color:inherit;text-decoration:none;transition:color .16s}
+button{font:inherit;cursor:pointer}
+h1,h2,h3{letter-spacing:-.02em;line-height:1.3}
+::-webkit-scrollbar{width:10px;height:10px}::-webkit-scrollbar-thumb{background:var(--border2);border-radius:99px;border:3px solid var(--bg)}
+::-webkit-scrollbar-track{background:transparent}
+/* buttons & inputs */
+.btn{background:var(--accent);color:#fff;border:1px solid var(--accent);border-radius:10px;
+min-height:40px;padding:8px 20px;display:inline-flex;align-items:center;justify-content:center;gap:6px;
+font-size:14px;font-weight:560;box-shadow:var(--shadow-sm);
+transition:background .16s,border-color .16s,box-shadow .16s,transform .1s;white-space:nowrap}
+.btn:hover{background:var(--accent-hover);border-color:var(--accent-hover);box-shadow:var(--shadow-md)}
+.btn:active{transform:translateY(1px);box-shadow:var(--shadow-sm)}
+[data-theme="dark"] .btn{color:#1c2410}
+.btn.ghost{background:var(--surface);color:var(--text2);border-color:var(--border2);box-shadow:none}
+.btn.ghost:hover{border-color:var(--accent);color:var(--accent-text);background:var(--accent-bg)}
+.btn.danger{background:#b42318;border-color:#b42318;color:#fff}
+.btn.danger:hover{background:#912018;border-color:#912018}
+.btn.sm{min-height:34px;padding:5px 14px;font-size:13px;border-radius:8px}
+.btn:disabled{opacity:.42;cursor:default;transform:none;box-shadow:none}
+input,select,textarea{font:inherit;font-size:14px;min-height:42px;padding:9px 13px;
+border:1px solid var(--border2);border-radius:10px;background:var(--surface);color:var(--text);width:100%;
+transition:border-color .16s,box-shadow .16s}
+input::placeholder,textarea::placeholder{color:var(--faint)}
+input:hover,select:hover,textarea:hover{border-color:var(--faint)}
+input:focus,select:focus,textarea:focus{outline:none;border-color:var(--accent);box-shadow:var(--ring)}
+select{appearance:none;-webkit-appearance:none;padding-right:34px;cursor:pointer;
+background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='14' height='14' viewBox='0 0 24 24' fill='none' stroke='%23888f97' stroke-width='2.4' stroke-linecap='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E");
+background-repeat:no-repeat;background-position:right 12px center}
+input[type=checkbox],input[type=radio]{width:auto;min-height:0;accent-color:var(--accent);cursor:pointer}
+input[type=range]{min-height:0;padding:0;border:0;box-shadow:none;accent-color:var(--accent);cursor:pointer;background:transparent}
+:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+label{font-size:13px;font-weight:540;color:var(--text2);display:block;margin:14px 0 6px}
+.card{background:var(--surface);border:1px solid var(--border);border-radius:16px;padding:24px;box-shadow:var(--shadow-sm)}
+.card.muted{text-align:center;padding:40px 24px}
+.muted{color:var(--muted);font-size:13px;line-height:1.65}
+.badge{display:inline-flex;align-items:center;white-space:nowrap;padding:2px 9px;border-radius:99px;
+background:var(--accent-bg);color:var(--accent-text);font-size:11.5px;font-weight:580;line-height:1.7}
+.badge.gray{background:var(--surface2);color:var(--muted)}
+.badge.warn{background:var(--warn-bg);color:var(--warn-text)}
+#toast{position:fixed;bottom:28px;left:50%;transform:translate(-50%,8px);background:var(--toast-bg);color:var(--toast-text);
+padding:11px 22px;border-radius:12px;opacity:0;pointer-events:none;transition:.22s cubic-bezier(.2,.8,.3,1);
+z-index:99;max-width:92vw;text-align:center;font-size:14px;box-shadow:var(--shadow-lg)}
+#toast.show{opacity:1;transform:translate(-50%,0)}
+.themeBtn{flex:none;width:38px;height:38px;border-radius:10px;border:1px solid var(--border);background:var(--surface);
+color:var(--muted);display:inline-flex;align-items:center;justify-content:center;padding:0;transition:.16s}
+.themeBtn:hover{border-color:var(--accent);color:var(--accent);background:var(--accent-bg)}
+.themeBtn svg{width:18px;height:18px}
+.themeBtn .ic-sun{display:none}[data-theme="dark"] .themeBtn .ic-sun{display:block}[data-theme="dark"] .themeBtn .ic-moon{display:none}
+/* logo */
+.logo{display:inline-flex;align-items:center;gap:9px;font-weight:720;font-size:18px;letter-spacing:-.01em;color:var(--text);white-space:nowrap}
+.logo::before{content:'';flex:none;width:28px;height:28px;border-radius:8px;background-color:var(--accent);
+background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='17' height='17' viewBox='0 0 24 24' fill='none' stroke='white' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Crect x='3' y='3' width='18' height='18' rx='3'/%3E%3Ccircle cx='9' cy='9' r='2'/%3E%3Cpath d='m21 15-4.5-4.5L6 21'/%3E%3C/svg%3E");
+background-repeat:no-repeat;background-position:center;box-shadow:var(--shadow-sm)}
+/* public */
+.topnav{display:flex;align-items:center;gap:28px;padding:0 32px;height:64px;background:var(--nav-bg);
+backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);
+border-bottom:1px solid var(--border);position:sticky;top:0;z-index:30}
+.topnav nav{display:flex;gap:4px;font-size:14px;color:var(--muted)}
+.topnav nav a{padding:7px 13px;border-radius:8px;font-weight:520;transition:.16s}
+.topnav nav a:hover{color:var(--text);background:var(--surface2)}
+.topnav>a:not(.logo):not(.btn){font-size:14px;font-weight:540;color:var(--text2)}
+.topnav>a:not(.logo):not(.btn):hover{color:var(--accent)}
+.topnav .sp{flex:1}.wrap{max-width:1080px;margin:0 auto;padding:44px 24px 72px}
+.wrap>h2{font-size:26px;font-weight:720;margin:8px 0 18px}
+.wrap>h3{font-size:17px;font-weight:680;margin:36px 0 16px}
+.navToggle{display:none;flex:none;width:38px;height:38px;border-radius:10px;border:1px solid var(--border);
+background:var(--surface);color:var(--text2);font-size:17px;line-height:1}
+.hero{text-align:center;padding:40px 0 12px}
+.hero h1{font-size:40px;font-weight:760;margin:0 0 14px}
+.hero p{color:var(--muted);margin:0 auto;max-width:700px;font-size:15.5px;line-height:1.75}
+.drop{border:1.5px dashed var(--border2);border-radius:20px;background:var(--surface);
+padding:52px 28px;text-align:center;margin:36px auto;max-width:760px;cursor:pointer;
+transition:border-color .18s,background .18s,box-shadow .18s}
+.drop:hover{border-color:var(--accent-soft);box-shadow:var(--shadow-md)}
+.drop.over{border-color:var(--accent);background:var(--drop-over);box-shadow:var(--ring)}
+.drop .big{font-size:17px;font-weight:640;margin-bottom:8px}
+.drop .big::before{content:'';display:block;width:58px;height:58px;margin:0 auto 18px;border-radius:16px;
+background-color:var(--accent-bg);
+background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='26' height='26' viewBox='0 0 24 24' fill='none' stroke='%23556b2f' stroke-width='1.9' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M12 16V4m0 0 4 4m-4-4L8 8'/%3E%3Cpath d='M4 16v3a1 1 0 0 0 1 1h14a1 1 0 0 0 1-1v-3'/%3E%3C/svg%3E");
+background-repeat:no-repeat;background-position:center}
+[data-theme="dark"] .drop .big::before{background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='26' height='26' viewBox='0 0 24 24' fill='none' stroke='%23a8b87a' stroke-width='1.9' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M12 16V4m0 0 4 4m-4-4L8 8'/%3E%3Cpath d='M4 16v3a1 1 0 0 0 1 1h14a1 1 0 0 0 1-1v-3'/%3E%3C/svg%3E")}
+.grid3{display:grid;grid-template-columns:repeat(3,1fr);gap:16px;margin:28px 0}
+.grid3 .card{display:flex;flex-direction:column;transition:box-shadow .18s,transform .18s,border-color .18s}
+.wrap .grid3 .card:hover{transform:translateY(-3px);box-shadow:var(--shadow-md);border-color:var(--border2)}
+.grid3 h3{margin:0 0 8px;font-size:15.5px;font-weight:660}
+.grid3 p{color:var(--muted);font-size:13.5px;line-height:1.7;flex:1;margin:0}
+.wrap .grid3 .card h3::before{content:'';display:block;width:42px;height:42px;margin-bottom:16px;border-radius:12px;
+background-color:var(--accent-bg);background-repeat:no-repeat;background-position:center}
+.wrap .grid3 .card:nth-child(1) h3::before{background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='21' height='21' viewBox='0 0 24 24' fill='none' stroke='%23556b2f' stroke-width='1.9' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M10 14a5 5 0 0 0 7.5.5l3-3a5 5 0 0 0-7-7l-1.7 1.7'/%3E%3Cpath d='M14 10a5 5 0 0 0-7.5-.5l-3 3a5 5 0 0 0 7 7l1.7-1.7'/%3E%3C/svg%3E")}
+.wrap .grid3 .card:nth-child(2) h3::before{background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='21' height='21' viewBox='0 0 24 24' fill='none' stroke='%23556b2f' stroke-width='1.9' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z'/%3E%3C/svg%3E")}
+.wrap .grid3 .card:nth-child(3) h3::before{background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='21' height='21' viewBox='0 0 24 24' fill='none' stroke='%23556b2f' stroke-width='1.9' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m8 6-6 6 6 6M16 6l6 6-6 6'/%3E%3C/svg%3E")}
+[data-theme="dark"] .wrap .grid3 .card:nth-child(1) h3::before{background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='21' height='21' viewBox='0 0 24 24' fill='none' stroke='%23a8b87a' stroke-width='1.9' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M10 14a5 5 0 0 0 7.5.5l3-3a5 5 0 0 0-7-7l-1.7 1.7'/%3E%3Cpath d='M14 10a5 5 0 0 0-7.5-.5l-3 3a5 5 0 0 0 7 7l1.7-1.7'/%3E%3C/svg%3E")}
+[data-theme="dark"] .wrap .grid3 .card:nth-child(2) h3::before{background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='21' height='21' viewBox='0 0 24 24' fill='none' stroke='%23a8b87a' stroke-width='1.9' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z'/%3E%3C/svg%3E")}
+[data-theme="dark"] .wrap .grid3 .card:nth-child(3) h3::before{background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='21' height='21' viewBox='0 0 24 24' fill='none' stroke='%23a8b87a' stroke-width='1.9' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m8 6-6 6 6 6M16 6l6 6-6 6'/%3E%3C/svg%3E")}
+.grid4{display:grid;grid-template-columns:repeat(4,1fr);gap:16px}
+.thumb{width:100%;aspect-ratio:4/3;object-fit:cover;border-radius:12px;background:var(--thumb);display:block}
+.imgcard{background:var(--surface);border:1px solid var(--border);border-radius:16px;padding:10px;min-width:0;
+box-shadow:var(--shadow-sm);transition:transform .18s,box-shadow .18s,border-color .18s}
+a.imgcard:hover,.imgcard:hover{transform:translateY(-3px);box-shadow:var(--shadow-md);border-color:var(--border2)}
+.imgcard .t{font-size:14px;font-weight:560;margin:11px 3px 2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.imgcard .muted{margin:0 3px 3px;font-size:12.5px}
+footer{text-align:center;color:var(--faint);font-size:13px;padding:32px 24px;border-top:1px solid var(--border);background:var(--surface)}
+.toolbar{display:flex;gap:10px;flex-wrap:wrap;margin:18px 0;align-items:center}
+.toolbar input,.toolbar select{width:auto}
+.pager{display:flex;gap:12px;justify-content:center;margin:28px 0;align-items:center;flex-wrap:wrap}
+/* auth unified panel */
+.authwrap{min-height:100vh;min-height:100dvh;display:flex;align-items:center;justify-content:center;padding:24px;position:relative}
+.authwrap>.themeBtn{position:absolute;top:18px;right:18px}
+.authpanel{display:flex;background:var(--surface);border:1px solid var(--border);border-radius:20px;
+max-width:900px;width:100%;overflow:hidden;min-height:540px;box-shadow:var(--shadow-lg)}
+.authleft{flex:1;padding:48px 44px;display:flex;flex-direction:column;justify-content:center}
+.authright{flex:1;padding:48px 44px;border-left:1px solid var(--border);display:flex;flex-direction:column;justify-content:center}
+.authleft h2{font-size:26px;font-weight:720}
+.authright h3{font-size:20px;font-weight:700}
+.authleft .nums{display:flex;gap:32px;margin-top:36px}
+.authleft .nums b{font-size:23px;font-weight:720;display:block;letter-spacing:-.02em}
+.authleft .nums span{font-size:12px;color:var(--muted)}
+/* admin */
+.admin{display:flex;min-height:100vh}
+.side{width:244px;flex:none;background:var(--surface);border-right:1px solid var(--border);
+display:flex;flex-direction:column;padding:22px 16px 18px;position:sticky;top:0;height:100vh;height:100dvh;overflow-y:auto}
+.side .logo{padding:2px 10px 18px}
+.side input{margin-bottom:18px;background:var(--surface2);border-color:transparent;min-height:40px;font-size:13.5px}
+.side input:focus{background:var(--surface)}
+.side nav{display:flex;flex-direction:column;gap:3px;flex:1}
+.side nav a{position:relative;display:flex;align-items:center;gap:11px;padding:10px 12px;border-radius:10px;
+font-size:14px;font-weight:520;color:var(--muted);transition:background .16s,color .16s}
+.side nav a svg{width:18px;height:18px;flex:none;opacity:.85}
+.side nav a:hover{background:var(--surface2);color:var(--text)}
+.side nav a.on{background:var(--accent-bg);color:var(--accent-text);font-weight:640}
+.side nav a.on::before{content:'';position:absolute;left:-16px;top:9px;bottom:9px;width:3px;border-radius:0 3px 3px 0;background:var(--accent)}
+.side .user{border-top:1px solid var(--border);padding-top:16px;font-size:13px}
+.side .user .avatar{flex:none;width:36px;height:36px;border-radius:50%;background:var(--accent-bg);color:var(--accent-text);
+display:inline-flex;align-items:center;justify-content:center;font-weight:700;font-size:14px}
+.side .user .uname{font-weight:640;font-size:13.5px;line-height:1.35}
+.side .user a{color:var(--muted);font-weight:520}.side .user a:hover{color:var(--accent)}
+.side .user .themeBtn{width:34px;height:34px;border-radius:9px}
+.main{flex:1;min-width:0;padding:36px 40px 56px;max-width:1180px}
+.main h2{margin:0 0 6px;font-size:24px;font-weight:720}
+.main h2+.muted{font-size:13.5px}
+.stats{display:grid;grid-template-columns:repeat(4,1fr);gap:16px;margin:24px 0}
+.stats .card{display:flex;flex-direction:column;min-width:0;padding:22px}
+.stats .card>span.muted{font-size:12.5px;font-weight:580;letter-spacing:.04em}
+.stats .num{font-size:30px;font-weight:730;letter-spacing:-.03em;line-height:1.2;margin-top:auto;padding-top:14px;overflow-wrap:anywhere}
+.bar{height:7px;background:var(--thumb);border-radius:99px;overflow:hidden}
+.bar i{display:block;height:100%;background:var(--accent);border-radius:99px;transition:width .4s}
+table{width:100%;border-collapse:collapse;font-size:14px}
+th{font-size:11.5px;font-weight:640;letter-spacing:.07em;text-transform:uppercase;color:var(--faint);padding:8px 10px 12px;text-align:left}
+td{padding:13px 10px;border-top:1px solid var(--line);text-align:left;vertical-align:middle}
+tbody tr,tr{transition:background .14s}
+.card table tr:hover td{background:var(--surface2)}
+.card table td:first-child{border-radius:10px 0 0 10px}.card table td:last-child{border-radius:0 10px 10px 0}
+table img{border-radius:8px!important;display:block}
+input.switch{position:relative;width:46px;min-width:46px;height:26px;appearance:none;-webkit-appearance:none;background:var(--border2);
+border:0;border-radius:99px;cursor:pointer;transition:background .2s;flex:none;padding:0;min-height:0;box-shadow:inset 0 1px 3px rgba(0,0,0,.12)}
+.switch:hover{border:0}.switch:focus{box-shadow:var(--ring)}
+.switch:checked{background:var(--accent)}
+.switch:after{content:'';position:absolute;width:20px;height:20px;background:#fff;border-radius:50%;top:3px;left:3px;
+transition:left .2s cubic-bezier(.2,.8,.3,1);box-shadow:0 1px 4px rgba(0,0,0,.25)}
+.switch:checked:after{left:23px}
+.row{display:flex;align-items:center;gap:12px}.row.between{justify-content:space-between}
+@keyframes pop{from{opacity:0;transform:translateY(10px) scale(.985)}to{opacity:1;transform:none}}
+@keyframes fade{from{opacity:0}to{opacity:1}}
+.modal{position:fixed;inset:0;background:rgba(16,18,20,.48);backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px);
+display:flex;align-items:center;justify-content:center;z-index:70;padding:18px;animation:fade .18s}
+.modal .box{background:var(--elevated);color:var(--text);border:1px solid var(--border);border-radius:18px;
+padding:28px;max-width:580px;width:100%;max-height:90vh;max-height:90dvh;overflow:auto;box-shadow:var(--shadow-lg);animation:pop .2s cubic-bezier(.2,.8,.3,1)}
+code,pre{background:var(--surface2);color:var(--text);border:1px solid var(--line)}
+code{padding:1px 6px;border-radius:6px;font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;font-size:.92em}
+pre{padding:18px 20px;overflow:auto;font-size:13px;line-height:1.7;white-space:pre;border-radius:14px;
+font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;margin:12px 0 20px}
+.linkrow{display:flex;gap:9px;margin:9px 0}
+.linkrow input{font-size:12.5px;min-width:0;flex:1;font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;background:var(--surface2);border-color:transparent}
+.linkrow input:focus{background:var(--surface)}
+.linkrow .btn{flex:none}
+.queueitem{display:flex;gap:14px;align-items:center;padding:13px 0;border-bottom:1px solid var(--line)}
+.queueitem:last-child{border-bottom:0}
+.queueitem img{width:54px;height:54px;object-fit:cover;border-radius:10px;background:var(--thumb);flex:none}
+.progress{height:6px;background:var(--thumb);border-radius:99px;flex:1;overflow:hidden;margin:7px 0}
+.progress i{display:block;height:100%;background:var(--accent);border-radius:99px;transition:width .2s}
+.menuBtn{display:none}.scrim{display:none}
+.mobilebar{display:none}
+img{max-width:100%}
+@media(prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
+/* ---- small screens ---- */
+@media(max-width:900px){.grid4{grid-template-columns:repeat(3,1fr)}.stats{grid-template-columns:1fr 1fr}}
+@media(max-width:820px){
+ .grid4{grid-template-columns:1fr 1fr}.main{padding:20px 18px 44px}
+ .authpanel{flex-direction:column;min-height:0}
+ .authright{border-left:0;border-top:1px solid var(--border)}
+ .side{position:fixed;left:-280px;top:0;z-index:60;transition:left .24s cubic-bezier(.2,.8,.3,1);width:252px}
+ .side.open{left:0;box-shadow:var(--shadow-lg)}
+ .scrim{display:block;position:fixed;inset:0;background:rgba(16,18,20,.45);backdrop-filter:blur(3px);z-index:55;opacity:0;pointer-events:none;transition:.2s}
+ .scrim.show{opacity:1;pointer-events:auto}
+ .mobilebar{display:flex;align-items:center;gap:10px;margin-bottom:18px}
+ .mobilebar .menuBtn{display:inline-flex;align-items:center;min-height:40px}
+ .mobilebar .sp{flex:1}
+ .topnav{padding:0 16px;gap:12px;height:58px}
+ .navToggle{display:inline-flex;align-items:center;justify-content:center}
+ .topnav nav{display:none;position:absolute;top:100%;left:0;right:0;flex-direction:column;gap:0;
+ background:var(--surface);border-bottom:1px solid var(--border);padding:8px 16px 12px;box-shadow:var(--shadow-md)}
+ .topnav nav.open{display:flex}
+ .topnav nav a{padding:13px 4px;border-bottom:1px solid var(--line);font-size:15px;border-radius:0}
+ .topnav nav a:last-child{border-bottom:0}
+ .wrap{padding:28px 18px 52px}
+ .card{padding:18px;border-radius:14px}
+ .card table{display:block;overflow-x:auto;-webkit-overflow-scrolling:touch}
+ .card table td,.card table th{white-space:nowrap}
+ .toolbar input,.toolbar select{flex:1 1 140px;min-width:0!important}
+ .toolbar .btn{min-height:42px}
+ .toolbar>input:first-child{flex:1 1 100%!important}
+}
+@media(max-width:560px){
+ .grid3{grid-template-columns:1fr;gap:12px;margin:22px 0}
+ .grid4{gap:11px}.stats{gap:11px;margin:18px 0}
+ .stats .card{padding:17px}.stats .num{font-size:23px;padding-top:10px}
+ .hero{padding:16px 0 2px}.hero h1{font-size:28px}.hero p{font-size:14.5px}
+ .drop{padding:36px 16px;margin:24px auto;border-radius:16px}
+ .drop .big{font-size:16px}.drop .big::before{width:50px;height:50px;margin-bottom:14px}
+ .btn{min-height:44px}.btn.sm{min-height:38px}
+ input,select,textarea{font-size:16px;padding:10px 13px}
+ .linkrow input{font-size:12.5px}
+ .authwrap{padding:64px 14px 14px;align-items:flex-start}
+ .authleft{padding:26px 22px 8px}.authleft h2{font-size:20px}
+ .authleft .nums{gap:22px;margin:18px 0 10px}.authleft .nums b{font-size:18px}
+ .authright{padding:20px 22px 26px}
+ .modal{padding:10px;align-items:flex-end}.modal .box{padding:20px;max-height:92dvh;border-radius:18px}
+ .row{flex-wrap:wrap}
+ .queueitem img{width:46px;height:46px}
+ .side nav a{padding:12px}
+ .main h2{font-size:21px}
+ footer{padding:24px 16px}
+}
+
+h1,h2,.logo,.hero h1{font-family:Georgia,"Songti SC","STSong","SimSun",serif}
+.logo::before{display:none}
+.logo svg{flex:none;width:30px;height:30px;color:var(--accent)}
+.logo .qitu-en{font-family:Georgia,serif;font-size:11px;letter-spacing:.32em;color:var(--muted);font-weight:600;margin-top:3px}
+.side nav a.on::before{display:none}
+.side .upgrade{display:block;margin:0 0 14px;padding:12px;border:1px solid var(--border2);border-radius:12px;background:var(--accent-bg)}
+.side .upgrade b{color:var(--accent-text);font-size:13.5px}
+.pricegrid{display:grid;grid-template-columns:1fr 1fr;gap:18px;margin:28px 0;align-items:stretch}
+.pricecard{display:flex;flex-direction:column}.pricecard>.badge{align-self:flex-start}
+.pricecard .price{font-family:Georgia,"Songti SC",serif;font-size:40px;line-height:1.15;margin:10px 0 4px}
+.pricecard ul{margin:14px 0 22px;padding-left:18px;color:var(--text2);font-size:14px;line-height:2;flex:1}
+.prolock{border:1px solid var(--border2);background:var(--accent-bg);border-radius:12px;padding:14px 16px;margin:14px 0;display:flex;gap:12px;align-items:center;flex-wrap:wrap}
+.prolock .sp{flex:1}
+.grid3 .card p{flex:1}.grid3 .card .btn{margin-top:12px}
+@media(max-width:700px){.pricegrid{grid-template-columns:1fr}}
+.topnav>a{white-space:nowrap}
+@media(max-width:560px){.topnav{padding:0 14px;gap:12px}.logo .qitu-en{display:none}}
+</style></head><body><div id="app"></div><div id="toast"></div>
+<script>
+const $=s=>document.querySelector(s),app=$('#app');
+let me=null,site={site_name:'栖图 Qitu',edition:'personal',buy_url:'https://www.creem.io/product/prod_pt2DM0Afa83IBJzULbldk'};
+const isPro=()=>site.edition==='pro';
+const buyBtn=(label='购买专业版',cls='btn')=>`<a class="${cls}" href="${site.buy_url}" target="_blank" rel="noopener">${label}</a>`;
+const logoSVG=`<svg viewBox="0 0 48 48" aria-hidden="true"><rect x="5" y="5" width="38" height="38" rx="9" fill="none" stroke="currentColor" stroke-width="3.4"/><circle cx="33" cy="16" r="4.4" fill="currentColor"/><path d="M9 38 L21 24 L28 31 L33 26 L40 38 Z" fill="currentColor"/></svg>`;
+const logoHTML=()=>`<a class="logo" href="#/">${logoSVG}<span>栖图</span><span class="qitu-en">QITU</span></a>`;
+const proLock=(what)=>isPro()?'':`<div class="prolock"><span class="badge">专业版</span><span>${what}为专业版功能，个人版暂不可用。</span><span class="sp"></span>${buyBtn('升级专业版','btn sm')}</div>`;
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const fmtB=n=>n<1024?n+' B':n<1048576?(n/1024).toFixed(1)+' KB':n<1073741824?(n/1048576).toFixed(2)+' MB':(n/1073741824).toFixed(2)+' GB';
+function toast(m){const t=$('#toast');t.textContent=m;t.classList.add('show');setTimeout(()=>t.classList.remove('show'),2200)}
+async function copyText(t){try{await navigator.clipboard.writeText(t);toast('已复制')}catch{toast('复制失败，请手动复制')}}
+async function api(path,opts={}){const r=await fetch(path,{headers:{'Content-Type':'application/json',...(opts.headers||{})},...opts});
+  const d=await r.json().catch(()=>({}));if(!r.ok)throw new Error(d.error||('请求失败 '+r.status));return d}
+
+function toggleTheme(){const t=document.documentElement.dataset.theme==='dark'?'light':'dark';document.documentElement.dataset.theme=t;try{localStorage.setItem('qitu-theme',t)}catch(e){}}
+const themeBtn=()=>`<button class="themeBtn" onclick="toggleTheme()" aria-label="切换明暗主题" title="切换明暗主题"><svg class="ic-moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"/></svg><svg class="ic-sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg></button>`;
+const linksHTML=img=>['url','markdown','html','bbcode'].map(k=>`<div class="linkrow"><input readonly value="${esc(img[k])}"><button class="btn ghost sm" onclick="copyText(this.previousElementSibling.value)">复制${{url:'直链',markdown:'Markdown',html:'HTML',bbcode:'BBCode'}[k]}</button></div>`).join('');
+function topnav(){return `<header class="topnav"><button class="navToggle" aria-label="打开菜单" onclick="document.querySelector('.topnav nav').classList.toggle('open')">☰</button>${logoHTML()}
+<nav><a href="#/">首页</a><a href="#/gallery">公开图库</a><a href="#/pricing">价格</a><a href="#/api">API 文档</a></nav><div class="sp"></div>${themeBtn()}
+${me?`<a href="#/admin/overview" class="btn sm">进入后台</a>`:`<a href="#/login">登录</a><a href="#/admin/overview" class="btn sm">进入后台</a>`}</header>`}
+const footer=()=>`<footer>${logoHTML()}<div style="margin-top:10px">栖图 Qitu · 图片栖身之处 · 个人版以 AGPL-3.0 开源 · <a href="#/pricing">价格</a>${isPro()?'':' · <a href="'+site.buy_url+'" target="_blank" rel="noopener">购买专业版</a>'}</div></footer>`;
+/* ---------- public pages ---------- */
+async function pageHome(){
+  app.innerHTML=topnav()+`<div class="wrap"><section class="hero"><h1>栖图 · 图片栖身之处</h1>
+  <p>自部署图床：拖拽、粘贴或点击选择，上传后立即生成可外链的图片地址，支持 Markdown / HTML / BBCode。个人版免费开源，专业版一次买断。</p></section>
+  <div class="drop" id="drop"><div class="big">把图片拖到这里，或点击选择</div>
+  <div class="muted">支持 ${esc(site.allowed_formats||'jpg/png/gif/webp')}，单文件最大 ${site.max_file_mb||20} MB${me?'':'，登录后上传并保存到你的账号'}</div>
+  <input type="file" id="file" accept="image/*" multiple hidden><div id="queue"></div></div>
+  <div class="grid3">
+   <div class="card"><h3>快速直链</h3><p>上传即得直链与四种引用格式，贴进博客、论坛、文档就能用。</p></div>
+   <div class="card"><h3>相册与权限</h3><p>按相册整理，公开/私有自由切换，私有图只有你自己能看。</p></div>
+   <div class="card"><h3>API 接入</h3><p>用 API 令牌从 PicGo、Typora 或脚本直接上传，见 API 文档。</p></div>
+  </div><h3 style="margin:8px 0 14px">最新公开图片</h3><div class="grid4" id="latest"><p class="muted">加载中…</p></div></div>`+footer();
+  bindDrop($('#drop'),$('#file'),$('#queue'));
+  const d=await api('/api/public/images?pageSize=4');
+  $('#latest').innerHTML=d.items.length?d.items.map(i=>`<a class="imgcard" href="#/share/${i.public_id}"><img class="thumb" src="${i.thumb_url}"><div class="t">${esc(i.title)}</div><div class="muted">${i.views} 次访问</div></a>`).join(''):'<p class="muted">暂无公开图片</p>';
+}
+function bindDrop(drop,fileInput,queue,optsFn){
+  const handle=files=>{for(const f of files)uploadOne(f,queue,optsFn?optsFn():{})};
+  drop.onclick=e=>{if(e.target.closest('button,input,.queueitem'))return;fileInput.click()};
+  fileInput.onchange=()=>handle(fileInput.files);
+  drop.ondragover=e=>{e.preventDefault();drop.classList.add('over')};
+  drop.ondragleave=()=>drop.classList.remove('over');
+  drop.ondrop=e=>{e.preventDefault();drop.classList.remove('over');handle(e.dataTransfer.files)};
+  document.onpaste=e=>{const fs=[...(e.clipboardData?.files||[])].filter(f=>f.type.startsWith('image/'));if(fs.length)handle(fs)};
+}
+function uploadOne(file,queue,opts){
+  const el=document.createElement('div');el.className='queueitem';el.style.textAlign='left';
+  el.innerHTML=`<img src="${URL.createObjectURL(file)}"><div style="flex:1;min-width:0"><div style="white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${esc(file.name)}</div>
+  <div class="progress"><i style="width:0%"></i></div><div class="muted st">等待上传…</div></div>`;
+  queue.appendChild(el);const bar=el.querySelector('.progress i'),st=el.querySelector('.st');
+  if(!me){st.innerHTML='请先 <a href="#/login" style="color:var(--accent)">登录</a> 后上传保存';return}
+  const fd=new FormData();fd.append('file',file);
+  for(const[k,v]of Object.entries(opts||{}))if(v!==''&&v!=null)fd.append(k,v);
+  const xhr=new XMLHttpRequest();xhr.open('POST','/api/upload');
+  xhr.upload.onprogress=e=>{if(e.lengthComputable)bar.style.width=Math.round(e.loaded/e.total*100)+'%'};
+  xhr.onload=()=>{let d={};try{d=JSON.parse(xhr.responseText)}catch{}
+    if(xhr.status<300){bar.style.width='100%';st.textContent='上传成功'+(d.deduped?'（内容去重）':'')+(d.status==='pending'?'，待管理员审核':'');
+      const div=document.createElement('div');div.innerHTML=linksHTML(d);el.after(div)}
+    else st.textContent='失败：'+(d.error||xhr.status)};
+  xhr.onerror=()=>st.textContent='失败：网络错误';
+  xhr.send(fd);
+}
+async function pageGallery(){
+  let page=1,q='',cat='';
+  app.innerHTML=topnav()+`<div class="wrap"><h2>公开图库</h2>
+  <div class="toolbar"><input id="q" placeholder="搜索标题/标签" style="flex:1;min-width:180px">
+  <select id="cat"><option value="">全部分类</option></select><button class="btn" id="go">搜索</button></div>
+  <div class="grid4" id="list"></div><div class="pager" id="pager"></div></div>`+footer();
+  async function load(){const d=await api(`/api/public/images?q=${encodeURIComponent(q)}&category=${encodeURIComponent(cat)}&page=${page}&pageSize=12`);
+    const sel=$('#cat');if(sel.options.length===1)d.categories.forEach(c=>sel.add(new Option(c,c)));
+    $('#list').innerHTML=d.items.length?d.items.map(i=>`<a class="imgcard" href="#/share/${i.public_id}"><img class="thumb" src="${i.thumb_url}"><div class="t">${esc(i.title)}</div><div class="muted">${esc(i.owner||'')} · ${i.views} 次访问</div></a>`).join(''):'<p class="muted">没有符合的图片</p>';
+    const pages=Math.max(1,Math.ceil(d.total/d.pageSize));
+    $('#pager').innerHTML=`<button class="btn ghost sm" ${page<=1?'disabled':''} id="prev">上一页</button><span class="muted">${page} / ${pages}（共 ${d.total} 张）</span><button class="btn ghost sm" ${page>=pages?'disabled':''} id="next">下一页</button>`;
+    const pv=$('#prev'),nx=$('#next');if(pv)pv.onclick=()=>{page--;load()};if(nx)nx.onclick=()=>{page++;load()};}
+  $('#go').onclick=()=>{q=$('#q').value;cat=$('#cat').value;page=1;load()};
+  $('#q').onkeydown=e=>{if(e.key==='Enter')$('#go').click()};
+  load();
+}
+async function pageShare(id){
+  app.innerHTML=topnav()+'<div class="wrap"><p class="muted">加载中…</p></div>'+footer();
+  try{const i=await api('/api/public/images/'+id);
+    app.innerHTML=topnav()+`<div class="wrap" style="max-width:820px"><a href="#/gallery" class="muted">← 返回图库</a>
+    <h2 style="margin:14px 0 6px">${esc(i.title)}</h2>
+    <div class="muted">${i.width||'?'}×${i.height||'?'} · ${fmtB(i.size)} · ${i.format.toUpperCase()} · 上传者 ${esc(i.owner||'')} · ${i.views} 次访问 · ${esc(i.created_at)}</div>
+    <img src="${i.url}" style="width:100%;border-radius:12px;margin:18px 0;background:var(--thumb)">
+    ${linksHTML(i)}<div class="row" style="margin-top:14px"><a class="btn" href="${i.url}" download>下载原图</a>
+    <button class="btn ghost" onclick="toast('已收到举报，管理员会处理')">举报</button></div></div>`+footer();
+  }catch(e){app.innerHTML=topnav()+`<div class="wrap"><div class="card">${esc(e.message)}，该图片可能为私有或不存在。</div></div>`+footer()}
+}
+function pageAPI(){
+  const origin=location.origin;
+  app.innerHTML=topnav()+`<div class="wrap" style="max-width:820px"><h2>API 文档</h2>
+  <p class="muted">在控制台「API 与令牌」创建令牌，请求头带 <code>Authorization: Bearer 你的令牌</code>。</p>
+  <h3>上传图片</h3><pre>curl -X POST ${origin}/api/upload \\
+  -H "Authorization: Bearer ih_xxxx" \\
+  -F "file=@photo.jpg" \\
+  -F "visibility=public" \\
+  -F "album_id=1"</pre>
+  <h3>URL 抓取上传</h3><pre>curl -X POST ${origin}/api/upload/url \\
+  -H "Authorization: Bearer ih_xxxx" -H "Content-Type: application/json" \\
+  -d '{"url":"https://example.com/a.jpg","visibility":"public"}'</pre>
+  <h3>返回示例</h3><pre>{
+  "id": 1, "url": "${origin}/i/AbC123.jpg",
+  "markdown": "![photo](${origin}/i/AbC123.jpg)",
+  "html": "&lt;img src=\\"${origin}/i/AbC123.jpg\\"&gt;",
+  "bbcode": "[img]${origin}/i/AbC123.jpg[/img]",
+  "width": 1920, "height": 1080, "size": 345678
+}</pre>
+  <h3>其他接口</h3><pre>GET    /api/images?q=&album_id=&format=&page=   我的图片
+PATCH  /api/images/:id        改标题/标签/可见性/相册
+DELETE /api/images/:id        删除
+GET/POST /api/albums          相册
+GET    /api/stats/overview    数据概览</pre>
+  <h3>PicGo / Typora</h3><p class="muted">PicGo 选「自定义 Web 图床」：上传地址填 <code>${origin}/api/upload</code>，参数名 <code>file</code>，请求头加 Authorization，JSON 路径填 <code>url</code>。Typora 图片上传选 PicGo 即可。</p>
+  </div>`+footer();
+}
+function pagePricing(){
+  const free=['单管理员','本地存储','基础上传 / 图库 / 相册 / 直链','基础防盗链','API 令牌 1 个','保留栖图品牌标识','AGPL-3.0 开源，可自部署'];
+  const pro=['多用户与开放注册','对象存储 S3 / R2 / OSS / COS（陆续接入）','自定义图片域名 / CDN','API 令牌不限','水印与高级防盗链','内容审核与访问统计','去除品牌标识（白标）','商业使用授权，终身使用'];
+  app.innerHTML=topnav()+`<div class="wrap"><section class="hero"><h1>价格</h1>
+  <p>个人版免费开源；专业版一次买断、终身使用，不是订阅，没有续费。</p></section>
+  <div class="pricegrid">
+   <div class="card pricecard"><span class="badge gray">个人版</span><div class="price">¥0</div><div class="muted">免费 · AGPL-3.0 开源</div>
+   <ul>${free.map(x=>`<li>${x}</li>`).join('')}</ul>
+   <a class="btn ghost" href="#/register">免费开始使用</a></div>
+   <div class="card pricecard"><span class="badge">专业版</span><div class="price">¥98</div><div class="muted">尝鲜价 · 一次买断终身使用 · Creem 以 $14.99 结算</div>
+   <ul>${pro.map(x=>`<li>${x}</li>`).join('')}</ul>
+   ${isPro()?'<span class="badge">当前已是专业版</span>':buyBtn('购买专业版')}</div>
+  </div>
+  <div class="card"><b>购买后如何激活</b><p class="muted">在 Creem 完成付款后，授权码会显示在订单确认页并发送到你的邮箱。回到自己部署的栖图后台「授权」页填入授权码即可激活，授权码不过期、最多激活 3 台设备。也可以直接在后台购买：登录后台后左下角有升级入口。</p></div>
+  </div>`+footer();
+}
+function authPanel(right){
+  return `<div class="authwrap">${themeBtn()}<div class="authpanel">
+  <div class="authleft">${logoHTML()}
+  <h2 style="margin:18px 0 8px">上传图片，拿到直链</h2><p class="muted">拖拽上传、相册管理、API 接入，一处搞定。</p>
+  <div class="nums"><div><b>4 种</b><span>链接格式</span></div><div><b>API</b><span>令牌上传</span></div><div><b>私有</b><span>权限隔离</span></div></div></div>
+  <div class="authright">${right}</div></div></div>`;
+}
+function pageLogin(){
+  app.innerHTML=authPanel(`<h3 style="margin:0 0 6px">登录</h3><p class="muted">还没有账号？<a href="#/register" style="color:var(--accent)">去注册</a></p>
+  <label>邮箱或用户名</label><input id="email" autocomplete="username">
+  <label>密码</label><input id="pass" type="password" autocomplete="current-password">
+  <div class="row between" style="margin:14px 0"><label style="margin:0"><input type="checkbox" checked style="width:auto"> 记住我</label>
+  <a href="#" onclick="toast('请联系管理员重置密码');return false" class="muted">忘记密码</a></div>
+  <button class="btn" id="go" style="width:100%">登录</button><p class="muted" id="msg"></p>`);
+  $('#go').onclick=async()=>{try{const d=await api('/api/auth/login',{method:'POST',body:JSON.stringify({email:$('#email').value.trim(),password:$('#pass').value})});
+    me=d.user;toast('登录成功');location.hash='#/admin/overview'}catch(e){$('#msg').textContent=e.message}};
+}
+function pageRegister(){
+  app.innerHTML=authPanel(`<h3 style="margin:0 0 6px">注册</h3><p class="muted">已有账号？<a href="#/login" style="color:var(--accent)">去登录</a></p>
+  ${site.registration_open===false?'<p class="badge warn">注册已关闭</p>':''}
+  <label>用户名</label><input id="name"><label>邮箱</label><input id="email" type="email">
+  <label>密码（至少 8 位）</label><input id="pass" type="password">
+  <label style="margin:14px 0"><input type="checkbox" id="agree" style="width:auto"> 同意服务条款与隐私政策</label>
+  <button class="btn" id="go" style="width:100%">注册并进入控制台</button><p class="muted" id="msg"></p>`);
+  $('#go').onclick=async()=>{if(!$('#agree').checked){$('#msg').textContent='请先同意服务条款';return}
+    try{const d=await api('/api/auth/register',{method:'POST',body:JSON.stringify({username:$('#name').value.trim(),email:$('#email').value.trim(),password:$('#pass').value})});
+    me=d.user;toast('注册成功');location.hash='#/admin/overview'}catch(e){$('#msg').textContent=e.message}};
+}
+/* ---------- admin ---------- */
+const ICONS={
+overview:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"><rect x="3" y="3" width="7" height="9" rx="1.5"/><rect x="14" y="3" width="7" height="5" rx="1.5"/><rect x="14" y="12" width="7" height="9" rx="1.5"/><rect x="3" y="16" width="7" height="5" rx="1.5"/></svg>',
+upload:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M12 16V4m0 0 4 4m-4-4L8 8"/><path d="M4 16v3a1 1 0 0 0 1 1h14a1 1 0 0 0 1-1v-3"/></svg>',
+images:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="18" height="18" rx="3"/><circle cx="9" cy="9" r="2"/><path d="m21 15-4.5-4.5L6 21"/></svg>',
+albums:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/></svg>',
+storage:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"><ellipse cx="12" cy="5" rx="8" ry="3"/><path d="M4 5v14c0 1.7 3.6 3 8 3s8-1.3 8-3V5"/><path d="M4 12c0 1.7 3.6 3 8 3s8-1.3 8-3"/></svg>',
+tokens:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><circle cx="8" cy="15" r="4.5"/><path d="m11.2 11.8 8.3-8.3M16 7l3 3M13 10l2 2"/></svg>',
+moderation:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l7 3v5c0 4.6-3 8.4-7 10-4-1.6-7-5.4-7-10V6z"/><path d="m9 12 2 2 4-4"/></svg>',
+license:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><circle cx="8" cy="15" r="4.5"/><path d="m11.2 11.8 8.3-8.3M16 7l3 3M13 10l2 2"/></svg>',
+settings:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"><path d="M4 7h9M17 7h3M4 17h3M11 17h9"/><circle cx="15" cy="7" r="2.2"/><circle cx="9" cy="17" r="2.2"/></svg>'};
+const MENUS=[['overview','数据概览'],['upload','上传图片'],['images','我的图片'],['albums','相册'],['storage','存储与分发'],['tokens','API 与令牌'],['moderation','内容审核与安全'],['license','授权'],['settings','系统设置']];
+function openSide(){$('#side')?.classList.add('open');$('#scrim')?.classList.add('show')}
+function closeSide(){$('#side')?.classList.remove('open');$('#scrim')?.classList.remove('show')}
+function adminShell(active,inner){
+  app.innerHTML=`<div class="admin"><aside class="side" id="side">${logoHTML()}
+  <input placeholder="搜索图片…" id="sideq">
+  <nav>${MENUS.map(([k,n])=>`<a href="#/admin/${k}" class="${k===active?'on':''}">${ICONS[k]}<span>${n}</span></a>`).join('')}</nav>
+  <div class="user">${isPro()?'<div style="margin-bottom:12px"><span class="badge">专业版</span></div>':`<a class="upgrade" href="${site.buy_url}" target="_blank" rel="noopener"><b>升级专业版</b><div class="muted">尝鲜价 ¥98 一次买断 · Creem $14.99</div></a><div style="margin-bottom:12px"><span class="badge gray">个人版</span></div>`}<div class="row" style="gap:10px;flex-wrap:nowrap"><span class="avatar">${esc((me.username||'?').slice(0,1).toUpperCase())}</span><div style="min-width:0"><span class="uname">${esc(me.username)}</span> ${me.is_admin?'<span class="badge">管理员</span>':''}
+  <div class="muted" style="white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${esc(me.email)}</div></div></div>
+  <div style="margin-top:8px;display:flex;gap:12px;align-items:center"><a href="#/">查看前台</a><a href="#" id="logout">退出登录</a><span style="flex:1"></span>${themeBtn()}</div></div></aside>
+  <div class="scrim" id="scrim" onclick="closeSide()"></div>
+  <main class="main"><div class="mobilebar"><button class="btn ghost sm menuBtn" onclick="openSide()">☰ 菜单</button><span class="sp"></span>${themeBtn()}</div>${inner}</main></div>`;
+  $('#logout').onclick=async e=>{e.preventDefault();await api('/api/auth/logout',{method:'POST'});me=null;location.hash='#/'};
+  $('#sideq').onkeydown=e=>{if(e.key==='Enter')location.hash='#/admin/images?q='+encodeURIComponent(e.target.value)};
+}
+async function pageOverview(){
+  adminShell('overview',`<h2>数据概览</h2><p class="muted">你的图片与访问数据</p><div class="prolock"><span>当前版本：<b>${isPro()?'专业版':'个人版（免费）'}</b></span><span class="sp"></span>${isPro()?'<a class="btn ghost sm" href="#/admin/license">查看授权</a>':buyBtn('升级专业版','btn sm')}</div><div id="body"><p class="muted">加载中…</p></div>`);
+  let days=7;
+  async function load(){const d=await api('/api/stats/overview?days='+days);const pct=Math.min(100,d.used_bytes/d.quota_bytes*100);
+    const max=Math.max(1,...d.series.map(s=>Math.max(s.uploads,s.views)));
+    $('#body').innerHTML=`<div class="stats">
+    <div class="card"><span class="muted">存储用量</span><div class="num">${fmtB(d.used_bytes)}</div><div class="muted">配额 ${fmtB(d.quota_bytes)}（${pct.toFixed(1)}%）</div><div class="bar" style="margin-top:8px"><i style="width:${pct}%"></i></div></div>
+    <div class="card"><span class="muted">图片总数</span><div class="num">${d.total_images}</div><div class="muted">今日上传 ${d.today_uploads} 张</div></div>
+    <div class="card"><span class="muted">今日访问</span><div class="num">${d.today_views}</div><div class="muted">直链访问次数</div></div>
+    <div class="card"><span class="muted">今日流量</span><div class="num">${fmtB(d.today_bytes)}</div><div class="muted">图片服务流量</div></div></div>
+    <div class="card"><div class="row between"><b>近 ${days} 天上传与访问</b><span>
+    <button class="btn ${days===7?'':'ghost'} sm" id="d7">7 天</button> <button class="btn ${days===30?'':'ghost'} sm" id="d30">30 天</button></span></div>
+    <div style="display:flex;align-items:flex-end;gap:3px;height:130px;margin-top:16px">
+    ${d.series.map(s=>`<div title="${s.date} 上传${s.uploads} 访问${s.views}" style="flex:1;display:flex;align-items:flex-end;gap:1px;height:100%">
+      <i style="flex:1;background:var(--accent);border-radius:2px 2px 0 0;height:${Math.max(2,s.uploads/max*100)}%"></i>
+      <i style="flex:1;background:var(--accent-soft);border-radius:2px 2px 0 0;height:${Math.max(2,s.views/max*100)}%"></i></div>`).join('')}</div>
+    <div class="muted" style="margin-top:8px">深色=上传，浅色=访问</div></div>
+    <div class="card" style="margin-top:16px"><b>热门图片</b>
+    ${d.top.length?`<table>${d.top.map(i=>`<tr><td><img src="${i.thumb_url}" style="width:44px;height:44px;object-fit:cover;border-radius:6px"></td><td>${esc(i.title)}</td><td>${i.views} 次访问</td><td><button class="btn ghost sm" onclick="copyText('${i.url}')">复制直链</button></td></tr>`).join('')}</table>`:'<p class="muted">暂无图片，先去上传一张。</p>'}</div>`;
+    $('#d7').onclick=()=>{days=7;load()};$('#d30').onclick=()=>{days=30;load()};}
+  load();
+}
+async function pageUpload(){
+  const alb=await api('/api/albums');
+  adminShell('upload',`<h2>上传图片</h2><p class="muted">拖拽、点击选择或粘贴（Ctrl+V）</p>
+  <div class="card" style="margin-top:16px"><div class="row" style="flex-wrap:wrap">
+  <span style="flex:1;min-width:160px"><label>所属相册</label><select id="album"><option value="">不归入相册</option>${alb.items.map(a=>`<option value="${a.id}">${esc(a.name)}</option>`).join('')}</select></span>
+  <span style="flex:1;min-width:140px"><label>可见性</label><select id="vis"><option value="public">公开</option><option value="private">私有</option></select></span>
+  <span style="flex:2;min-width:180px"><label>标签（逗号分隔）</label><input id="tags" placeholder="风景,旅行"></span></div></div>
+  <div class="drop" id="drop" style="max-width:none;margin:16px 0"><div class="big">把图片拖到这里，或点击选择</div>
+  <div class="muted">单文件最大 ${site.max_file_mb} MB · ${esc(site.allowed_formats)}</div>
+  <input type="file" id="file" accept="image/*" multiple hidden><div id="queue"></div></div>
+  <div class="card"><b>URL 远程抓取</b><div class="linkrow"><input id="rurl" placeholder="https://example.com/photo.jpg"><button class="btn" id="fetch">抓取上传</button></div>
+  <div class="muted">仅抓取公网地址，内网地址会被拦截。</div><div id="rresult"></div></div>`);
+  bindDrop($('#drop'),$('#file'),$('#queue'),()=>({album_id:$('#album').value,visibility:$('#vis').value,tags:$('#tags').value}));
+  $('#fetch').onclick=async()=>{$('#rresult').innerHTML='<p class="muted">抓取中…</p>';
+    try{const d=await api('/api/upload/url',{method:'POST',body:JSON.stringify({url:$('#rurl').value.trim(),album_id:$('#album').value,visibility:$('#vis').value,tags:$('#tags').value})});
+      $('#rresult').innerHTML='<p class="badge">抓取成功</p>'+linksHTML(d)}catch(e){$('#rresult').innerHTML='<p class="badge warn">'+esc(e.message)+'</p>'}};
+}
+async function pageImages(params){
+  const alb=await api('/api/albums');let page=1,view='grid',selected=new Set();
+  adminShell('images',`<h2>我的图片</h2><p class="muted">搜索、筛选、批量操作</p>
+  <div class="toolbar"><input id="q" placeholder="搜索标题/标签" value="${esc(params.get('q')||'')}" style="flex:1;min-width:160px">
+  <select id="album"><option value="">全部相册</option>${alb.items.map(a=>`<option value="${a.id}">${esc(a.name)}</option>`).join('')}</select>
+  <select id="fmt"><option value="">全部格式</option>${['jpg','png','gif','webp','avif'].map(f=>`<option>${f}</option>`).join('')}</select>
+  <select id="vis"><option value="">公开+私有</option><option value="public">公开</option><option value="private">私有</option></select>
+  <select id="sort"><option value="new">最新优先</option><option value="old">最早优先</option><option value="size">大小优先</option><option value="views">访问优先</option></select>
+  <button class="btn ghost" id="viewBtn">列表视图</button></div>
+  <div class="toolbar" id="batch" style="display:none"><span class="muted" id="selN"></span>
+  <select id="bAlbum"><option value="">移动到相册…</option>${alb.items.map(a=>`<option value="${a.id}">${esc(a.name)}</option>`).join('')}</select>
+  <button class="btn ghost sm" data-act="pub">设为公开</button><button class="btn ghost sm" data-act="pri">设为私有</button>
+  <button class="btn ghost sm" data-act="copy">批量复制链接</button><button class="btn danger sm" data-act="del">删除</button></div>
+  <div id="list"></div><div class="pager" id="pager"></div><div id="drawer"></div>`);
+  let items=[];
+  async function load(){const qs=new URLSearchParams({q:$('#q').value,album_id:$('#album').value,format:$('#fmt').value,visibility:$('#vis').value,sort:$('#sort').value,page,pageSize:24});
+    const d=await api('/api/images?'+qs);items=d.items;
+    $('#list').innerHTML=items.length?(view==='grid'
+      ?`<div class="grid4">${items.map(i=>`<div class="imgcard"><label style="margin:0"><input type="checkbox" class="sel" data-id="${i.id}" style="width:auto"> <span class="badge ${i.visibility==='private'?'gray':''}">${i.visibility==='private'?'私有':'公开'}</span>${i.status==='pending'?' <span class="badge warn">待审核</span>':''}</label>
+        <img class="thumb" src="${i.thumb_url}" data-open="${i.id}" style="cursor:pointer;margin-top:6px"><div class="t">${esc(i.title)}</div><div class="muted">${fmtB(i.size)} · ${i.views} 次访问</div></div>`).join('')}</div>`
+      :`<div class="card"><table><tr><th></th><th></th><th>标题</th><th>格式</th><th>大小</th><th>可见性</th><th>访问</th><th></th></tr>
+        ${items.map(i=>`<tr><td><input type="checkbox" class="sel" data-id="${i.id}" style="width:auto"></td><td><img src="${i.thumb_url}" style="width:44px;height:44px;object-fit:cover;border-radius:6px"></td>
+        <td>${esc(i.title)}</td><td>${i.format}</td><td>${fmtB(i.size)}</td><td>${i.visibility==='private'?'私有':'公开'}</td><td>${i.views}</td>
+        <td><button class="btn ghost sm" data-open="${i.id}">详情</button></td></tr>`).join('')}</table></div>`)
+      :'<div class="card muted">没有符合的图片</div>';
+    const pages=Math.max(1,Math.ceil(d.total/d.pageSize));
+    $('#pager').innerHTML=`<button class="btn ghost sm" id="prev" ${page<=1?'disabled':''}>上一页</button><span class="muted">${page}/${pages} 共 ${d.total} 张</span><button class="btn ghost sm" id="next" ${page>=pages?'disabled':''}>下一页</button>`;
+    const pv=$('#prev'),nx=$('#next');if(pv)pv.onclick=()=>{page--;load()};if(nx)nx.onclick=()=>{page++;load()};
+    document.querySelectorAll('.sel').forEach(c=>c.onchange=()=>{c.checked?selected.add(+c.dataset.id):selected.delete(+c.dataset.id);syncBatch()});
+    document.querySelectorAll('[data-open]').forEach(el=>el.onclick=()=>openDetail(items.find(i=>i.id==el.dataset.open)));
+  }
+  function syncBatch(){$('#batch').style.display=selected.size?'flex':'none';$('#selN').textContent='已选 '+selected.size+' 张'}
+  async function batch(action,extra={}){await api('/api/images/batch',{method:'POST',body:JSON.stringify({ids:[...selected],action,...extra})});
+    selected.clear();syncBatch();toast('操作完成');load()}
+  document.querySelectorAll('#batch [data-act]').forEach(b=>b.onclick=async()=>{
+    const a=b.dataset.act;
+    if(a==='del'){if(confirm('确定删除选中的图片？'))batch('delete')}
+    else if(a==='pub')batch('visibility',{visibility:'public'});
+    else if(a==='pri')batch('visibility',{visibility:'private'});
+    else if(a==='copy')copyText(items.filter(i=>selected.has(i.id)).map(i=>i.url).join('\n'))});
+  $('#bAlbum').onchange=e=>{if(e.target.value)batch('move',{album_id:+e.target.value})};
+  ['q','album','fmt','vis','sort'].forEach(id=>$('#'+id).onchange=()=>{page=1;load()});
+  $('#q').oninput=()=>{page=1;clearTimeout(window._t);window._t=setTimeout(load,350)};
+  $('#viewBtn').onclick=()=>{view=view==='grid'?'list':'grid';$('#viewBtn').textContent=view==='grid'?'列表视图':'网格视图';load()};
+  function openDetail(i){if(!i)return;
+    $('#drawer').innerHTML=`<div class="modal" onclick="if(event.target===this)this.remove()"><div class="box">
+    <div class="row between"><b>图片详情</b><button class="btn ghost sm" onclick="this.closest('.modal').remove()">关闭</button></div>
+    <img src="${i.url}" style="width:100%;border-radius:10px;margin:14px 0;background:var(--thumb)">
+    <div class="muted">${i.width||'?'}×${i.height||'?'} · ${fmtB(i.size)} · ${i.format.toUpperCase()} · ${esc(i.created_at)} · ${i.views} 次访问</div>
+    ${linksHTML(i)}
+    <label>标题</label><input id="dTitle" value="${esc(i.title)}">
+    <label>标签</label><input id="dTags" value="${esc(i.tags)}">
+    <label>可见性</label><select id="dVis"><option value="public" ${i.visibility==='public'?'selected':''}>公开</option><option value="private" ${i.visibility==='private'?'selected':''}>私有</option></select>
+    <label>相册</label><select id="dAlbum"><option value="">不归入相册</option>${alb.items.map(a=>`<option value="${a.id}" ${i.album_id===a.id?'selected':''}>${esc(a.name)}</option>`).join('')}</select>
+    <div class="row" style="margin-top:16px"><button class="btn" id="dSave">保存</button>
+    <a class="btn ghost" href="#/share/${i.public_id}">分享页</a>
+    <button class="btn danger" id="dDel">删除</button></div></div></div>`;
+    $('#dSave').onclick=async()=>{await api('/api/images/'+i.id,{method:'PATCH',body:JSON.stringify({title:$('#dTitle').value,tags:$('#dTags').value,visibility:$('#dVis').value,album_id:$('#dAlbum').value?+$('#dAlbum').value:null})});
+      toast('已保存');$('#drawer').innerHTML='';load()};
+    $('#dDel').onclick=async()=>{if(!confirm('确定删除？'))return;await api('/api/images/'+i.id,{method:'DELETE'});toast('已删除');$('#drawer').innerHTML='';load()};
+  }
+  load();
+}
+async function pageAlbums(){
+  adminShell('albums',`<div class="row between"><div><h2>相册</h2><p class="muted">按相册整理你的图片</p></div>
+  <button class="btn" id="new">新建相册</button></div><div class="grid4" id="list" style="margin-top:18px"></div><div id="modal"></div>`);
+  async function load(){const d=await api('/api/albums');
+    $('#list').innerHTML=d.items.length?d.items.map(a=>`<div class="imgcard">
+    ${a.cover_url?`<img class="thumb" src="${a.cover_url}">`:'<div class="thumb" style="display:flex;align-items:center;justify-content:center;color:var(--faint)">暂无封面</div>'}
+    <div class="t">${esc(a.name)} <span class="badge ${a.visibility==='private'?'gray':''}">${a.visibility==='private'?'私有':'公开'}</span></div>
+    <div class="muted">${a.count} 张 · ${fmtB(a.total_size)}</div>
+    <div class="row" style="margin-top:10px"><a class="btn ghost sm" href="#/admin/images">查看图片</a>
+    <button class="btn ghost sm" data-vis="${a.id}" data-v="${a.visibility}">${a.visibility==='private'?'设为公开':'设为私有'}</button>
+    <button class="btn ghost sm" data-del="${a.id}">删除</button></div></div>`).join(''):'<div class="card muted">还没有相册</div>';
+    document.querySelectorAll('[data-vis]').forEach(b=>b.onclick=async()=>{await api('/api/albums/'+b.dataset.vis,{method:'PATCH',body:JSON.stringify({visibility:b.dataset.v==='private'?'public':'private'})});load()});
+    document.querySelectorAll('[data-del]').forEach(b=>b.onclick=async()=>{if(confirm('删除相册？图片不会被删除')){await api('/api/albums/'+b.dataset.del,{method:'DELETE'});load()}});
+  }
+  $('#new').onclick=()=>{$('#modal').innerHTML=`<div class="modal"><div class="box"><b>新建相册</b>
+    <label>名称</label><input id="an"><label>可见性</label><select id="av"><option value="public">公开</option><option value="private">私有</option></select>
+    <div class="row" style="margin-top:16px"><button class="btn" id="ok">创建</button><button class="btn ghost" onclick="document.querySelector('#modal').innerHTML=''">取消</button></div></div></div>`;
+    $('#ok').onclick=async()=>{try{await api('/api/albums',{method:'POST',body:JSON.stringify({name:$('#an').value.trim(),visibility:$('#av').value})});
+      $('#modal').innerHTML='';toast('相册已创建');load()}catch(e){toast(e.message)}}};
+  load();
+}
+async function settingsData(){return api('/api/settings')}
+async function saveSettings(obj){await api('/api/settings',{method:'PUT',body:JSON.stringify({settings:obj})});toast('设置已保存并生效')}
+const roNote=()=>me.is_admin?'':'<p class="badge warn">仅管理员可修改，以下为当前生效配置</p>';
+async function pageStorage(){
+  const{settings:s}=await settingsData();const dis=me.is_admin?'':'disabled';
+  const backends=[['local','本地存储','当前启用，文件存服务器数据卷',true],['s3','Amazon S3','专业版功能，驱动接入中，未启用',false],
+  ['r2','Cloudflare R2','专业版功能，驱动接入中，未启用',false],['oss','阿里云 OSS','专业版功能，驱动接入中，未启用',false],['cos','腾讯云 COS','专业版功能，驱动接入中，未启用',false]];
+  adminShell('storage',`<h2>存储与分发</h2><p class="muted">存储后端、CDN、防盗链与图片处理</p>${roNote()}
+  <div class="grid3" style="grid-template-columns:repeat(auto-fit,minmax(180px,1fr))">
+  ${backends.map(([k,n,d,on])=>`<div class="card"><div class="row between"><b>${n}</b><span class="badge ${on?'':'gray'}">${on?'已启用':'专业版'}</span></div><p>${d}</p>${on?'':buyBtn('升级专业版','btn ghost sm')}</div>`).join('')}</div>${proLock('对象存储')}
+  <div class="card"><b>对象存储配置位（未启用）</b><p class="muted">填好后仍走本地存储；接入 S3/R2/OSS/COS 需要在服务端启用对应驱动，密钥只放服务器环境变量，不在此填写。</p>
+  <div class="grid3" style="margin:0">
+  <span><label>S3 Endpoint</label><input id="s3_endpoint" value="${esc(s.s3_endpoint)}" ${dis}></span>
+  <span><label>S3 Bucket</label><input id="s3_bucket" value="${esc(s.s3_bucket)}" ${dis}></span>
+  <span><label>R2 Bucket</label><input id="r2_bucket" value="${esc(s.r2_bucket)}" ${dis}></span>
+  <span><label>OSS Endpoint</label><input id="oss_endpoint" value="${esc(s.oss_endpoint)}" ${dis}></span>
+  <span><label>OSS Bucket</label><input id="oss_bucket" value="${esc(s.oss_bucket)}" ${dis}></span>
+  <span><label>COS Bucket</label><input id="cos_bucket" value="${esc(s.cos_bucket)}" ${dis}></span></div></div>
+  <div class="card" style="margin-top:16px"><b>CDN / 自定义域名</b> ${isPro()?'':'<span class="badge">专业版</span>'}${proLock('自定义图片域名 / CDN')}
+  <label>图片域名（留空用本站域名，如 https://img.example.com）</label><input id="cdn_domain" value="${esc(s.cdn_domain)}" ${dis}>
+  <p class="muted">设置后生成的直链使用该域名，需先把域名解析并反代到本服务。</p></div>
+  <div class="card" style="margin-top:16px"><b>防盗链</b>
+  <div class="row between" style="margin:12px 0"><span>启用 Referer 白名单</span><input type="checkbox" class="switch" id="referer_enabled" ${s.referer_enabled==='1'?'checked':''} ${dis}></div>
+  <label>白名单域名（逗号分隔，子域名自动放行；本站与直接访问不受影响）</label>
+  <input id="referer_whitelist" value="${esc(s.referer_whitelist)}" placeholder="example.com, blog.example.org" ${dis}></div>
+  <div class="card" style="margin-top:16px"><b>图片处理</b>
+  <div class="grid3" style="margin:0"><span><label>缩略图宽度 px</label><input id="thumb_width" type="number" value="${s.thumb_width}" ${dis}></span>
+  <span><label>压缩质量 <span id="qv">${s.quality}</span></label><input id="quality" type="range" min="40" max="100" value="${s.quality}" ${dis} oninput="document.querySelector('#qv').textContent=this.value"></span>
+  <span><label>水印文字</label><input id="watermark_text" value="${esc(s.watermark_text)}" ${dis}></span></div>
+  <div class="row between" style="margin:12px 0"><span>上传自动转 WebP（GIF 除外）</span><input type="checkbox" class="switch" id="convert_webp" ${s.convert_webp==='1'?'checked':''} ${dis}></div>
+  ${proLock('水印')}<div class="row between"><span>启用水印 ${isPro()?'':'<span class="badge">专业版</span>'}</span><input type="checkbox" class="switch" id="watermark_enabled" ${s.watermark_enabled==='1'?'checked':''} ${dis}></div>
+  <p class="muted">图片处理对新上传生效。</p></div>
+  ${me.is_admin?'<button class="btn" id="save" style="margin-top:16px">保存设置</button>':''}`);
+  if(me.is_admin)$('#save').onclick=()=>saveSettings({s3_endpoint:$('#s3_endpoint').value,s3_bucket:$('#s3_bucket').value,r2_bucket:$('#r2_bucket').value,
+    oss_endpoint:$('#oss_endpoint').value,oss_bucket:$('#oss_bucket').value,cos_bucket:$('#cos_bucket').value,cdn_domain:$('#cdn_domain').value.trim(),
+    referer_enabled:$('#referer_enabled').checked?'1':'0',referer_whitelist:$('#referer_whitelist').value,thumb_width:$('#thumb_width').value,
+    quality:$('#quality').value,convert_webp:$('#convert_webp').checked?'1':'0',watermark_enabled:$('#watermark_enabled').checked?'1':'0',watermark_text:$('#watermark_text').value});
+}
+async function pageTokens(){
+  adminShell('tokens',`<h2>API 与令牌</h2><p class="muted">令牌只在创建时显示一次，服务端只存哈希${isPro()?'':'；个人版最多 1 个令牌'}</p>${proLock('不限 API 令牌')}
+  <div class="card" style="margin:16px 0"><div class="linkrow"><input id="tname" placeholder="令牌名称，如 PicGo"><button class="btn" id="create">创建令牌</button></div>
+  <div id="newTok"></div></div><div class="card" id="list"></div>
+  <div class="card" style="margin-top:16px"><b>上传接口示例</b><pre>curl -X POST ${location.origin}/api/upload \\
+  -H "Authorization: Bearer ih_xxxx" -F "file=@photo.jpg" -F "visibility=public"</pre>
+  <p class="muted">PicGo 自定义 Web 图床：地址 ${location.origin}/api/upload，参数名 file，请求头 Authorization，JSON 路径 url。Typora 选 PicGo 上传即可。完整说明见<a href="#/api" style="color:var(--accent)"> API 文档</a>。</p></div>`);
+  async function load(){const d=await api('/api/tokens');
+    $('#list').innerHTML=d.items.length?`<table><tr><th>名称</th><th>创建</th><th>最近使用</th><th></th></tr>
+    ${d.items.map(t=>`<tr><td>${esc(t.name)}</td><td>${esc(t.created_at)}</td><td>${esc(t.last_used_at||'从未')}</td>
+    <td><button class="btn ghost sm" data-revoke="${t.id}">吊销</button></td></tr>`).join('')}</table>`:'<p class="muted">还没有令牌</p>';
+    document.querySelectorAll('[data-revoke]').forEach(b=>b.onclick=async()=>{if(confirm('吊销后该令牌立即失效')){await api('/api/tokens/'+b.dataset.revoke,{method:'DELETE'});load()}});}
+  $('#create').onclick=async()=>{const d=await api('/api/tokens',{method:'POST',body:JSON.stringify({name:$('#tname').value.trim()})});
+    $('#newTok').innerHTML=`<p class="badge warn">只显示这一次，请立即保存</p><div class="linkrow"><input readonly value="${d.token}"><button class="btn sm" onclick="copyText('${d.token}')">复制令牌</button></div>`;load()};
+  load();
+}
+async function pageModeration(){
+  const{settings:s}=await settingsData();const dis=me.is_admin?'':'disabled';
+  adminShell('moderation',`<h2>内容审核与安全</h2><p class="muted">审核方式与上传限制</p>${roNote()}
+  <div class="card" style="margin-top:16px"><b>审核方式</b>
+  <label style="margin-top:14px"><input type="radio" name="mode" value="off" style="width:auto" ${s.moderation_mode==='off'?'checked':''} ${dis}> 关闭审核（公开图直接可见）</label>
+  <label><input type="radio" name="mode" value="manual" style="width:auto" ${s.moderation_mode==='manual'?'checked':''} ${dis}> 人工审核（普通用户公开图先进入待审队列，管理员通过后可见）</label>
+  <label><input type="radio" name="mode" value="ai" style="width:auto" disabled> AI 违规识别 <span class="badge">专业版</span> <span class="badge gray">未启用，需接入审核服务</span></label>
+  <p class="muted">敏感图自动拦截/模糊依赖 AI 审核，当前未启用，不会伪装生效。</p>${proLock('AI 内容审核')}</div>
+  <div class="card" style="margin-top:16px"><b>上传限制</b><div class="grid3" style="margin:0">
+  <span><label>单文件上限 MB</label><input id="max_file_mb" type="number" value="${s.max_file_mb}" ${dis}></span>
+  <span><label>每日上传上限（张/人）</label><input id="daily_upload_limit" type="number" value="${s.daily_upload_limit}" ${dis}></span>
+  <span><label>每分钟上传上限</label><input id="upload_rate_per_min" type="number" value="${s.upload_rate_per_min}" ${dis}></span></div>
+  <label>格式白名单（逗号分隔）</label><input id="allowed_formats" value="${esc(s.allowed_formats)}" ${dis}>
+  ${me.is_admin?'<button class="btn" id="save" style="margin-top:14px">保存设置</button>':''}</div>
+  <div class="card" style="margin-top:16px"><b>审核队列</b><div id="queue"><p class="muted">${me.is_admin?'加载中…':'仅管理员可查看队列'}</p></div></div>`);
+  if(me.is_admin){$('#save').onclick=()=>saveSettings({moderation_mode:document.querySelector('input[name=mode]:checked').value,
+      max_file_mb:$('#max_file_mb').value,daily_upload_limit:$('#daily_upload_limit').value,upload_rate_per_min:$('#upload_rate_per_min').value,allowed_formats:$('#allowed_formats').value});
+    const d=await api('/api/moderation/queue');
+    $('#queue').innerHTML=d.items.length?d.items.map(i=>`<div class="queueitem"><img src="${i.thumb_url}">
+      <div style="flex:1"><div>${esc(i.title)}</div><div class="muted">上传者 ${esc(i.owner||'')} · ${esc(i.created_at)}</div></div>
+      <button class="btn sm" data-ok="${i.id}">通过</button><button class="btn danger sm" data-no="${i.id}">拒绝</button></div>`).join('')
+      :'<p class="muted">队列为空</p>';
+    document.querySelectorAll('[data-ok]').forEach(b=>b.onclick=async()=>{await api('/api/moderation/'+b.dataset.ok,{method:'POST',body:JSON.stringify({action:'approve'})});pageModeration()});
+    document.querySelectorAll('[data-no]').forEach(b=>b.onclick=async()=>{await api('/api/moderation/'+b.dataset.no,{method:'POST',body:JSON.stringify({action:'reject'})});pageModeration()});}
+}
+async function pageSettings(){
+  const{settings:s}=await settingsData();const dis=me.is_admin?'':'disabled';
+  adminShell('settings',`<h2>系统设置</h2><p class="muted">站点与注册策略，保存后立即生效</p>${roNote()}
+  <div class="card" style="margin-top:16px;max-width:640px">
+  <label>站点名称 ${isPro()?'':'<span class="badge">专业版白标</span>'}</label><input id="site_name" value="${esc(s.site_name)}" ${dis||(isPro()?'':'disabled')}>${proLock('去除品牌标识 / 白标')}
+  <div class="row between" style="margin:16px 0"><span>开放注册（多用户） ${isPro()?'':'<span class="badge">专业版</span>'}</span><input type="checkbox" class="switch" id="registration_open" ${s.registration_open==='1'?'checked':''} ${dis}></div>
+  <label>新用户默认配额 MB</label><input id="default_quota_mb" type="number" value="${s.default_quota_mb}" ${dis}>
+  <p class="muted">你的账号：${esc(me.username)}（${esc(me.email)}）${me.is_admin?'，管理员':''}，已用 ${fmtB(me.used_bytes)} / ${fmtB(me.quota_bytes)}</p>
+  ${me.is_admin?'<button class="btn" id="save">保存设置</button>':''}</div>`);
+  if(me.is_admin)$('#save').onclick=async()=>{await saveSettings({site_name:$('#site_name').value,registration_open:$('#registration_open').checked?'1':'0',default_quota_mb:$('#default_quota_mb').value});
+    site=await api('/api/site');document.title=site.site_name};
+}
+async function pageLicense(){
+  adminShell('license','<h2>授权</h2><p class="muted">个人版免费使用；专业版一次买断，填授权码激活</p><div id="body"><p class="muted">加载中…</p></div>');
+  async function load(){const d=await api('/api/license');site.edition=d.edition;site.buy_url=d.buy_url;
+    const l=d.license;
+    $('#body').innerHTML=(d.edition==='pro'
+      ?`<div class="card" style="margin-top:16px"><div class="row between"><b>专业版已激活</b><span class="badge">专业版</span></div>
+        <p class="muted">授权码 ${esc(l.key_masked||'')} · 状态 ${esc(l.status)} · 已激活 ${l.activation??'-'} / ${l.activation_limit??'不限'} 台 · ${l.expires_at?'到期 '+esc(l.expires_at):'永不过期'}</p>
+        <div class="row"><button class="btn ghost" id="validate">重新验证</button>
+        <button class="btn danger" id="deactivate">停用本机（释放激活名额）</button></div><p class="muted" id="msg"></p></div>`
+      :`<div class="card" style="margin-top:16px"><div class="row between"><b>升级专业版</b><span class="badge gray">当前个人版</span></div>
+        <div class="price" style="font-family:Georgia,'Songti SC',serif;font-size:36px;margin:10px 0 4px">¥98</div>
+        <p class="muted">尝鲜价，一次买断终身使用，Creem 以 $14.99 结算。含多用户、自定义域名/CDN、不限 API 令牌、水印、白标与商业使用授权；对象存储与 AI 审核为专业版功能，接入后对已购用户开放。授权码不过期，最多激活 3 台设备。</p>
+        ${buyBtn('购买专业版')}
+        <label>已有授权码？填入激活</label>
+        <div class="linkrow"><input id="key" placeholder="粘贴 Creem 发放的授权码" autocomplete="off"><button class="btn" id="activate">激活</button></div>
+        <p class="muted" id="msg"></p></div>`);
+    const act=$('#activate');if(act)act.onclick=async()=>{act.disabled=true;$('#msg').textContent='正在向 Creem 验证…';
+      try{await api('/api/license/activate',{method:'POST',body:JSON.stringify({key:$('#key').value})});
+        toast('专业版已激活');load()}catch(e){$('#msg').textContent=e.message;act.disabled=false}};
+    const v=$('#validate');if(v)v.onclick=async()=>{try{await api('/api/license/validate',{method:'POST'});toast('授权有效')}catch(e){$('#msg').textContent=e.message}};
+    const de=$('#deactivate');if(de)de.onclick=async()=>{if(!confirm('停用后本机回到个人版，激活名额释放。确定？'))return;
+      try{await api('/api/license/deactivate',{method:'POST'});toast('已停用');load()}catch(e){$('#msg').textContent=e.message}};
+  }
+  load().catch(e=>{$('#body').innerHTML='<div class="card">'+esc(e.message)+'</div>'});
+}
+/* ---------- router ---------- */
+async function route(){
+  document.onpaste=null;
+  const hash=location.hash.slice(1)||'/';const[path,qs]=hash.split('?');const params=new URLSearchParams(qs||'');
+  try{
+    if(path==='/'||path==='')return pageHome();
+    if(path==='/gallery')return pageGallery();
+    if(path.startsWith('/share/'))return pageShare(path.slice(7));
+    if(path==='/api')return pageAPI();
+    if(path==='/pricing')return pagePricing();
+    if(path==='/login')return me?location.hash='#/admin/overview':pageLogin();
+    if(path==='/register')return me?location.hash='#/admin/overview':pageRegister();
+    if(path.startsWith('/admin/')){
+      if(!me){location.hash='#/login';return}
+      const page=path.slice(7);
+      return {overview:pageOverview,upload:pageUpload,images:()=>pageImages(params),albums:pageAlbums,
+        storage:pageStorage,tokens:pageTokens,moderation:pageModeration,license:pageLicense,settings:pageSettings}[page]?.()||pageOverview();
+    }
+    return pageHome();
+  }catch(e){app.innerHTML='<div class="wrap"><div class="card">'+esc(e.message)+'</div></div>'}
+}
+(async()=>{try{site=await api('/api/site');document.title=site.site_name;me=(await api('/api/me')).user}catch{}
+  window.addEventListener('hashchange',route);route()})();
+</script>
+</body></html>

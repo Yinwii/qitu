@@ -1,0 +1,7 @@
+# 把 img.example.com 换成你的域名，Caddy 会自动申请 HTTPS 证书
+img.example.com {
+    reverse_proxy qitu:3000
+    request_body {
+        max_size 64MB
+    }
+}

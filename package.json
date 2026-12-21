@@ -1,0 +1,23 @@
+{
+  "name": "qitu",
+  "version": "1.0.0",
+  "description": "栖图 Qitu — 自部署图床，上传图片，拿到直链。个人版 AGPL-3.0 开源，专业版一次买断。",
+  "main": "server.js",
+  "scripts": {
+    "start": "node server.js"
+  },
+  "keywords": [
+    "image-hosting",
+    "图床",
+    "qitu",
+    "self-hosted"
+  ],
+  "author": "Qitu",
+  "license": "AGPL-3.0-only",
+  "dependencies": {
+    "sharp": "^0.35.6"
+  },
+  "engines": {
+    "node": ">=22"
+  }
+}
