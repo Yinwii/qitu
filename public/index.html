@@ -1221,6 +1221,24 @@ Authorization: Bearer ih_xxxxxxxxxxxxxxxx</pre>
         <div class="switchrow"><div><div class="sw-t">新用户观察期</div><div class="sw-d">注册 7 天内上传的图片全部进人工队列</div></div>
           <button class="switch" id="modNewUserSwitch" aria-pressed="false" aria-label="新用户观察期"></button></div>
       </div>
+      <div class="panel" style="margin-top:20px">
+        <div class="p-head"><h3>AI 预审设置</h3><span class="sub" id="aiState">未配置</span></div>
+        <p style="color:var(--ink2);font-size:13.5px;margin:0 0 16px">接入任意 OpenAI 兼容的视觉模型接口（OpenAI、通义千问、智谱、DeepSeek 等均可）。开启后，公开图片上传时先由 AI 判断，疑似违规的转人工队列或直接拒绝；私有图片与管理员上传不审。API Key 只保存在你自己的服务器上。</p>
+        <div class="formrow" style="grid-template-columns:1fr 1fr">
+          <div class="field"><label for="aiBase">接口地址（Base URL）</label><input id="aiBase" class="mono" placeholder="https://api.openai.com/v1"></div>
+          <div class="field"><label for="aiModel">模型名称</label><input id="aiModel" class="mono" placeholder="gpt-4o-mini"></div>
+        </div>
+        <div class="formrow" style="grid-template-columns:1fr 1fr">
+          <div class="field"><label for="aiKey">API Key</label><input id="aiKey" type="password" class="mono" placeholder="sk-…（留空表示不修改）" autocomplete="off"></div>
+          <div class="field"><label for="aiAction">疑似违规时</label><select id="aiAction"><option value="pending">转人工审核队列</option><option value="reject">直接拒绝</option></select></div>
+        </div>
+        <div class="field"><label for="aiCats">审核类别</label><input id="aiCats" placeholder="色情裸露、暴力血腥、违禁品、广告二维码"></div>
+        <div style="display:flex;gap:10px;flex-wrap:wrap">
+          <button class="btn accent" id="aiSaveBtn">保存 AI 设置</button>
+          <button class="btn ghost" id="aiTestBtn">测试连接</button>
+        </div>
+        <p class="hint" id="aiHint" style="margin-top:12px"></p>
+      </div>
     </section>
 
     <!-- settings -->
@@ -1910,11 +1928,13 @@ async function loadModeration(){
     $("#modGrid").innerHTML="";$("#modGrid").hidden=true;$("#modEmpty").hidden=false;
     $("#modEmpty").querySelector(".e-t").textContent="仅管理员可审核";
     $("#modEmpty").querySelector("div:last-child").textContent="你上传的公开图片会由管理员审核后进入图库。";
+    fillAiSettings().catch(function(){});
     return;
   }
   var d=await api('/api/moderation/queue');modQueue=d.items;renderMenu();renderMod();
   try{var s=(await fetchSettings()).settings;
     setSwitch("modManualSwitch",s.moderation_mode==='manual')}catch(e){}
+  fillAiSettings().catch(function(){});
 }
 function renderMod(){
   $("#modPending").textContent=modQueue.length;
@@ -1940,6 +1960,27 @@ async function modAction(id,action){
     toast(action==='approve'?("已通过「"+(m?m.title:"")+"」，已进入公开图库")
       :("已拒绝「"+(m?m.title:"")+"」，直链已失效"))}catch(e){toast(e.message)}
 }
+
+async function fillAiSettings(){
+  var s=(await fetchSettings()).settings;
+  $("#aiBase").value=s.ai_api_base||'https://api.openai.com/v1';
+  $("#aiModel").value=s.ai_model||'gpt-4o-mini';
+  $("#aiAction").value=s.ai_action||'pending';
+  $("#aiCats").value=s.ai_categories||'';
+  $("#aiKey").placeholder=s.ai_api_key_set==='1'?'已保存（留空表示不修改）':'sk-…';
+  setSwitch("modAiSwitch",s.ai_enabled==='1');
+  $("#aiState").textContent=s.ai_enabled==='1'?'已开启':'未开启';
+  var dis=!me.is_admin;
+  ["aiBase","aiModel","aiKey","aiAction","aiCats","aiSaveBtn","aiTestBtn"].forEach(function(id){
+    document.getElementById(id).disabled=dis});
+  $("#aiHint").textContent=dis?"演示账号为只读：这里是 AI 预审的配置位置，管理员填入接口地址、模型与 API Key 后即可开启。":"保存后打开上方「AI 预审」开关即生效。";
+}
+$("#aiSaveBtn").addEventListener("click",async function(){
+  try{await saveSettings({ai_api_base:$("#aiBase").value.trim(),ai_model:$("#aiModel").value.trim(),
+    ai_api_key:$("#aiKey").value.trim(),ai_action:$("#aiAction").value,ai_categories:$("#aiCats").value.trim()},"AI 设置已保存");
+    $("#aiKey").value="";fillAiSettings()}catch(e){toast(e.message)}});
+$("#aiTestBtn").addEventListener("click",async function(){
+  try{var d=await api('/api/moderation/ai-test',{method:'POST'});toast("AI 接口连接正常，模型 "+d.model)}catch(e){toast(e.message)}});
 
 /* settings page */
 async function loadSettings(){
@@ -2031,7 +2072,15 @@ $$(".switch").forEach(function(sw){sw.addEventListener("click",function(){
   var id=sw.id;
   if(sw.hasAttribute("data-pro-switch")&&PLAN!=="pro"){
     toast("「"+sw.getAttribute("aria-label")+"」是专业版功能，尝鲜价 ¥98 一次买断即可解锁");return}
-  if(id==="modAiSwitch"){toast("AI 预审接入中，暂未启用");return}
+  if(id==="modAiSwitch"){
+    if(!me||!me.is_admin){toast("仅管理员可修改 AI 预审设置");return}
+    if(PLAN!=="pro"){toast("AI 预审是专业版功能，尝鲜价 ¥98 一次买断即可解锁");return}
+    var on2=sw.getAttribute("aria-pressed")==="true";
+    sw.setAttribute("aria-pressed",on2?"false":"true");
+    saveSettings({ai_enabled:on2?'0':'1'},on2?"AI 预审已关闭":"AI 预审已开启，公开图片上传时自动识别")
+      .then(function(){fillAiSettings()})
+      .catch(function(e){sw.setAttribute("aria-pressed",on2?"true":"false");toast(e.message)});
+    return}
   if(id==="modNewUserSwitch"){toast("新用户观察期暂未接入");return}
   if(id==="guestUpSwitch"){toast("游客上传暂未开放，请登录后上传");return}
   if((id==="regOpenSwitch"||id==="watermarkSwitch"||id==="refererSwitch"||id==="modManualSwitch")&&me&&!me.is_admin){

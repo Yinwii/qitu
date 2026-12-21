@@ -23,7 +23,7 @@ CREATE TABLE IF NOT EXISTS access_logs(id INTEGER PRIMARY KEY,image_id INTEGER,b
 CREATE TABLE IF NOT EXISTS license(id INTEGER PRIMARY KEY CHECK(id=1),license_key TEXT,instance_id TEXT,product_id TEXT,status TEXT,activation INTEGER,activation_limit INTEGER,expires_at TEXT,activated_at TEXT,last_validated_at TEXT);`);
 const DEFAULTS={site_name:'栖图 Qitu',registration_open:'1',default_quota_mb:'1024',max_file_mb:'20',allowed_formats:'jpg,jpeg,png,gif,webp,avif',daily_upload_limit:'200',upload_rate_per_min:'30',
 cdn_domain:'',referer_enabled:'0',referer_whitelist:'',thumb_width:'480',convert_webp:'0',quality:'82',watermark_enabled:'0',watermark_text:'',
-moderation_mode:'off',storage_backend:'local',s3_endpoint:'',s3_bucket:'',s3_region:'',r2_account_id:'',r2_bucket:'',oss_endpoint:'',oss_bucket:'',cos_region:'',cos_bucket:''};
+moderation_mode:'off',ai_enabled:'0',ai_api_base:'https://api.openai.com/v1',ai_api_key:'',ai_model:'gpt-4o-mini',ai_action:'pending',ai_categories:'色情裸露、暴力血腥、违禁品、广告二维码',storage_backend:'local',s3_endpoint:'',s3_bucket:'',s3_region:'',r2_account_id:'',r2_bucket:'',oss_endpoint:'',oss_bucket:'',cos_region:'',cos_bucket:''};
 for(const[k,v]of Object.entries(DEFAULTS))db.prepare('INSERT OR IGNORE INTO settings(key,value) VALUES(?,?)').run(k,v);
 const getSettings=()=>{const o={...DEFAULTS};for(const r of db.prepare('SELECT key,value FROM settings').all())o[r.key]=r.value;return o};
 const setSettings=o=>{const st=db.prepare('INSERT INTO settings(key,value) VALUES(?,?) ON CONFLICT(key) DO UPDATE SET value=excluded.value');for(const[k,v]of Object.entries(o))if(k in DEFAULTS)st.run(k,String(v))};
@@ -135,6 +135,21 @@ function sniff(buf){
 const rateMap=new Map();
 function rateOK(uid,limit){const now=Date.now();const arr=(rateMap.get(uid)||[]).filter(t=>now-t<60000);
   if(arr.length>=limit)return false;arr.push(now);rateMap.set(uid,arr);return true}
+async function aiModerate(buf,mime,s){
+  const base=(s.ai_api_base||'').replace(/\/$/,'');
+  const ctrl=new AbortController();const timer=setTimeout(()=>ctrl.abort(),25000);
+  try{
+    const r=await fetch(base+'/chat/completions',{method:'POST',signal:ctrl.signal,
+      headers:{'Content-Type':'application/json',Authorization:'Bearer '+s.ai_api_key},
+      body:JSON.stringify({model:s.ai_model||'gpt-4o-mini',temperature:0,messages:[
+        {role:'system',content:'你是图片内容审核员。判断图片是否包含以下违规内容：'+(s.ai_categories||'色情裸露、暴力血腥、违禁品、广告二维码')+'。只返回 JSON：{"safe":true或false,"reason":"简短中文原因"}，不要返回其他文字。'},
+        {role:'user',content:[{type:'text',text:'审核这张图片'},{type:'image_url',image_url:{url:'data:'+mime+';base64,'+buf.toString('base64')}}]}]})});
+    if(!r.ok)throw new Error('AI 接口 HTTP '+r.status);
+    const d=await r.json();const txt=d.choices?.[0]?.message?.content||'';
+    const j=JSON.parse(txt.slice(txt.indexOf('{'),txt.lastIndexOf('}')+1));
+    return{safe:j.safe!==false,reason:String(j.reason||'').slice(0,100)};
+  }finally{clearTimeout(timer)}
+}
 async function processAndStore(user,buf,originalName,opts){
   const s=getSettings();
   const maxBytes=isDemoUser(user)?5*1048576:(+s.max_file_mb)*1048576;
@@ -174,11 +189,17 @@ async function processAndStore(user,buf,originalName,opts){
   let albumId=opts.album_id?+opts.album_id:null;
   if(albumId&&!db.prepare('SELECT id FROM albums WHERE id=? AND user_id=?').get(albumId,user.id))albumId=null;
   const visibility=opts.visibility==='private'?'private':'public';
-  const status=(s.moderation_mode==='manual'&&visibility==='public'&&!user.is_admin)?'pending':'approved';
+  let status=(s.moderation_mode==='manual'&&visibility==='public'&&!user.is_admin)?'pending':'approved';
+  let aiNote='';
+  if(s.ai_enabled==='1'&&isPro()&&s.ai_api_key&&visibility==='public'&&!user.is_admin){
+    try{const v=await aiModerate(stored,MIME[storedFmt],s);
+      if(!v.safe){status=s.ai_action==='reject'?'rejected':'pending';aiNote='AI预审:'+(v.reason||'疑似违规')}}
+    catch(e){status='pending';aiNote='AI预审失败转人工:'+e.message}
+  }
   const publicId=crypto.randomBytes(9).toString('base64url');
   const title=(opts.title||originalName||'未命名').replace(/\.[^.]+$/,'').slice(0,120);
   const info=db.prepare(`INSERT INTO images(public_id,user_id,album_id,title,original_name,hash,stored_name,thumb_name,format,mime,size,width,height,visibility,status,tags)
-    VALUES(?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)`).run(publicId,user.id,albumId,title,originalName||'',hash,storedName,thumbName,storedFmt,MIME[storedFmt],stored.length,width,height,visibility,status,(opts.tags||'').slice(0,200));
+    VALUES(?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)`).run(publicId,user.id,albumId,title,originalName||'',hash,storedName,thumbName,storedFmt,MIME[storedFmt],stored.length,width,height,visibility,status,((opts.tags||'')+(aiNote?(opts.tags?',':'')+aiNote:'')).slice(0,200));
   const img=db.prepare('SELECT * FROM images WHERE id=?').get(info.lastInsertRowid);
   return{...img,deduped};
 }
@@ -383,7 +404,7 @@ const server=http.createServer(async(req,res)=>{
     m=p.match(/^\/api\/tokens\/(\d+)$/);
     if(m&&method==='DELETE'){if(needAuth())return;
       db.prepare('DELETE FROM tokens WHERE id=? AND user_id=?').run(+m[1],user.id);return send(res,200,{ok:true})}
-    if(p==='/api/settings'&&method==='GET'){if(needAuth())return;return send(res,200,{settings:getSettings(),is_admin:!!user.is_admin})}
+    if(p==='/api/settings'&&method==='GET'){if(needAuth())return;const st=getSettings();st.ai_api_key_set=st.ai_api_key?'1':'0';st.ai_api_key='';return send(res,200,{settings:st,is_admin:!!user.is_admin})}
     if(p==='/api/settings'&&method==='PUT'){if(needAuth())return;if(!user.is_admin)return err(res,403,'仅管理员可修改系统设置');
       const b=await readJSON(req);const incoming=b.settings||b;const cur=getSettings();
       if(!isPro()){
@@ -394,7 +415,13 @@ const server=http.createServer(async(req,res)=>{
         if(incoming.site_name&&incoming.site_name!==cur.site_name)
           return err(res,403,'去除品牌标识 / 白标为专业版功能，请先激活专业版');
       }
-      setSettings(incoming);return send(res,200,{settings:getSettings()})}
+      if(!incoming.ai_api_key)delete incoming.ai_api_key;
+      setSettings(incoming);const st=getSettings();st.ai_api_key_set=st.ai_api_key?'1':'0';st.ai_api_key='';return send(res,200,{settings:st})}
+    if(p==='/api/moderation/ai-test'&&method==='POST'){if(needAuth())return;if(!user.is_admin)return err(res,403,'仅管理员可测试 AI 配置');
+      const s=getSettings();if(!s.ai_api_key)return err(res,400,'请先填写并保存 AI API Key');
+      try{const r=await fetch(s.ai_api_base.replace(/\/$/,'')+'/models',{headers:{Authorization:'Bearer '+s.ai_api_key}});
+        if(!r.ok)return err(res,502,'AI 接口返回 HTTP '+r.status+'，请检查地址与 Key');
+        return send(res,200,{ok:true,model:s.ai_model})}catch(e){return err(res,502,'无法连接 AI 接口：'+e.message)}}
     if(p==='/api/license'&&method==='GET'){if(needAuth())return;return send(res,200,licenseJSON())}
     if(p==='/api/license/activate'&&method==='POST'){if(needAuth())return;if(!user.is_admin)return err(res,403,'仅管理员可激活授权');
       const{key}=await readJSON(req);const clean=String(key||'').trim();
