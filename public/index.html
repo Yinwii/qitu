@@ -311,7 +311,7 @@ async function pageHome(){
   app.innerHTML=topnav()+`<div class="wrap"><section class="hero"><h1>栖图 · 图片栖身之处</h1>
   <p>自部署图床：拖拽、粘贴或点击选择，上传后立即生成可外链的图片地址，支持 Markdown / HTML / BBCode。个人版免费开源，专业版一次买断。</p>${site.demo_mode?`<div class="card" style="text-align:left;margin-top:18px"><b>栖图官方演示站</b><p class="muted">演示账号 <b>${esc(site.demo_email)}</b> / 密码 <b>${esc(site.demo_password)}</b>，登录后可试上传（单文件限 5MB，演示图片 24 小时后自动清理）。源码在 <a href="https://github.com/slove/qitu" target="_blank" rel="noopener" style="color:var(--accent)">GitHub</a>，专业版 ¥98 一次买断。</p><a class="btn sm" href="#/login">用演示账号登录</a></div>`:''}</section>
   <div class="drop" id="drop"><div class="big">把图片拖到这里，或点击选择</div>
-  <div class="muted">支持 ${esc(site.allowed_formats||'jpg/png/gif/webp')}，单文件最大 ${site.max_file_mb||20} MB${me?'':'，登录后上传并保存到你的账号'}</div>
+  <div class="muted">支持 ${esc(site.allowed_formats||'jpg/png/gif/webp')}，单文件最大 ${site.demo_mode?5:(site.max_file_mb||20)} MB${site.demo_mode?'（演示账号限制）':''}${me?'':'，登录后上传并保存到你的账号'}</div>
   <input type="file" id="file" accept="image/*" multiple hidden><div id="queue"></div></div>
   <div class="grid3">
    <div class="card"><h3>快速直链</h3><p>上传即得直链与四种引用格式，贴进博客、论坛、文档就能用。</p></div>
