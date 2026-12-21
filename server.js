@@ -275,7 +275,7 @@ const server=http.createServer(async(req,res)=>{
       let where="i.visibility='public' AND i.status='approved' AND i.user_id NOT IN (SELECT id FROM users WHERE email=?) AND (i.title LIKE ? OR i.tags LIKE ?)",args=[DEMO_EMAIL,q,q];
       if(cat){where+=' AND (a.name=? OR i.tags LIKE ?)';args.push(cat,'%'+cat+'%')}
       const total=db.prepare(`SELECT COUNT(*) c FROM images i LEFT JOIN albums a ON a.id=i.album_id WHERE ${where}`).get(...args).c;
-      const rows=db.prepare(`SELECT i.* FROM images i LEFT JOIN albums a ON a.id=i.album_id WHERE ${where} ORDER BY i.id DESC LIMIT ? OFFSET ?`).all(...args,size,(page-1)*size);
+      const rows=db.prepare(`SELECT i.* FROM images i LEFT JOIN albums a ON a.id=i.album_id WHERE ${where} ORDER BY i.created_at DESC,i.id DESC LIMIT ? OFFSET ?`).all(...args,size,(page-1)*size);
       const cats=db.prepare("SELECT DISTINCT a.name FROM albums a JOIN images i ON i.album_id=a.id WHERE i.visibility='public' AND i.status='approved'").all().map(r=>r.name);
       return send(res,200,{total,page,pageSize:size,categories:cats,items:rows.map(r=>imgJSON(req,r))});
     }
