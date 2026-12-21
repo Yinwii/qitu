@@ -32,9 +32,10 @@ const PRO_PRODUCT_ID=process.env.CREEM_PRODUCT_ID||'prod_pt2DM0Afa83IBJzULbldk';
 const BUY_URL=process.env.QITU_BUY_URL||('https://www.creem.io/product/'+PRO_PRODUCT_ID);
 const CREEM_API=(process.env.CREEM_API_BASE||'https://api.creem.io').replace(/\/$/,'');
 const licenseRow=()=>db.prepare('SELECT * FROM license WHERE id=1').get()||null;
-const isPro=()=>{const l=licenseRow();return !!(l&&l.status==='active'&&l.instance_id)};
+const DEMO_PRO=DEMO&&process.env.DEMO_PRO==='1';
+const isPro=()=>{if(DEMO_PRO)return true;const l=licenseRow();return !!(l&&l.status==='active'&&l.instance_id)};
 const maskKey=k=>k?k.slice(0,4)+'…'+k.slice(-4):null;
-function licenseJSON(){const l=licenseRow();return{edition:isPro()?'pro':'personal',buy_url:BUY_URL,
+function licenseJSON(){const l=licenseRow();return{edition:isPro()?'pro':'personal',demo_pro:DEMO_PRO,buy_url:BUY_URL,
   license:l?{key_masked:maskKey(l.license_key),product_id:l.product_id,status:l.status,activation:l.activation,
     activation_limit:l.activation_limit,expires_at:l.expires_at,activated_at:l.activated_at,last_validated_at:l.last_validated_at}:null}}
 async function creemLicense(action,body){

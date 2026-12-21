@@ -864,7 +864,7 @@ Authorization: Bearer ih_xxxxxxxxxxxxxxxx</pre>
       <div class="sec-head"><h2>常见问题</h2><span class="rule"></span></div>
       <div class="faq">
         <div class="faq-item"><button class="faq-q" aria-expanded="false">买断后能用多久？<span class="fx">＋</span></button><p class="faq-a">一次付款，终身使用，没有到期日，也没有续费。后续版本更新包含在内，升级程序时授权继续有效。</p></div>
-        <div class="faq-item"><button class="faq-q" aria-expanded="false">能装几个域名、几台服务器？<span class="fx">＋</span></button><p class="faq-a">一份授权绑定一个部署实例，可以绑定多个域名指向同一套系统；换服务器时在新机器上用同一授权码重新激活即可，旧机器自动失效。需要多套独立部署时，每套各买一份。</p></div>
+        <div class="faq-item"><button class="faq-q" aria-expanded="false">能装几个域名、几台服务器？<span class="fx">＋</span></button><p class="faq-a">一份授权最多同时激活 3 套部署（比如正式站、测试站、备用站各一套），每套可绑定多个域名；授权码不过期。换服务器时在新机器上用同一授权码激活即可，名额不够时先在旧机器后台停用授权释放名额。</p></div>
         <div class="faq-item"><button class="faq-q" aria-expanded="false">怎么收到授权码？<span class="fx">＋</span></button><p class="faq-a">付款由 Creem 安全收银台处理，付款成功后授权码（License Key）会自动发送到你的邮箱，同时也会显示在付款成功页面。把授权码填进后台「授权」页即可激活专业版。</p></div>
         <div class="faq-item"><button class="faq-q" aria-expanded="false">退款政策是什么？<span class="fx">＋</span></button><p class="faq-a">付款与退款都通过 Creem 处理：Creem 是收款方，负责税费、发票与退款。授权码未激活的情况下，可在付款后 14 天内联系我们申请退款；已激活的授权不支持退款。</p></div>
         <div class="faq-item"><button class="faq-q" aria-expanded="false">个人版能升级到专业版吗？<span class="fx">＋</span></button><p class="faq-a">可以，随时升级，不用先来官网：你部署的后台侧边栏左下角和「授权」页都有「升级专业版」入口，点开就是 Creem 收银台。个人版的数据、图片和设置全部保留，付款后把邮箱收到的授权码填回后台「授权」页，专业功能立即解锁，不需要重新部署。</p></div>
@@ -1292,7 +1292,7 @@ Authorization: Bearer ih_xxxxxxxxxxxxxxxx</pre>
             <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="m4.5 12.5 5 5 10-11"/></svg><span>内容审核（AI 预审）</span></li>
             <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="m4.5 12.5 5 5 10-11"/></svg><span>去除品牌标识（白标）· 商业授权</span></li>
           </ul>
-          <p class="bc-lic">授权码不过期，可激活 3 次；一份授权绑定一个部署实例，可绑多个域名，换服务器用同一授权码重新激活。</p>
+          <p class="bc-lic">授权码不过期；一份授权最多同时激活 3 套部署，每套可绑多个域名，换服务器用同一授权码重新激活（名额满时先停用旧部署）。</p>
         </div>
       </div>
       <div class="lic-strip" style="margin-bottom:40px">
@@ -1324,7 +1324,7 @@ Authorization: Bearer ih_xxxxxxxxxxxxxxxx</pre>
           <div class="kv"><span class="k">绑定域名</span><span class="v mono" data-host>img.cangbao.ge</span></div>
           <div class="kv"><span class="k">激活时间</span><span class="v" data-lic-time>—</span></div>
           <div class="kv"><span class="k">有效期</span><span class="v" data-lic-valid>—</span></div>
-          <p style="color:var(--ink2);font-size:13.5px;margin:18px 0 0">一份授权绑定一个部署实例，可绑定多个域名指向同一套系统；换服务器时用同一授权码重新激活即可。付款、发票与退款由 Creem 作为收款方处理。</p>
+          <p style="color:var(--ink2);font-size:13.5px;margin:18px 0 0">一份授权最多同时激活 3 套部署，每套可绑定多个域名指向同一套系统；换服务器时用同一授权码重新激活即可，名额满时先停用旧部署释放名额。付款、发票与退款由 Creem 作为收款方处理。</p>
           <div style="display:flex;gap:10px;flex-wrap:wrap;margin-top:18px">
             <button class="btn ghost" data-go="pricing">查看价格与功能对比</button>
             <button class="btn ghost" id="licValidate" hidden>重新校验</button>
@@ -1973,22 +1973,22 @@ function renderPlan(){
   var pro=PLAN==="pro";
   $$("[data-plan-badge]").forEach(function(b){b.textContent=pro?"专业版":"个人版";b.classList.toggle("free",!pro)});
   $$("[data-plan-desc]").forEach(function(el){el.textContent=pro?
-    "已激活 · 一次买断，终身使用，全部专业功能已解锁":
+    (site.demo_mode?"演示站已开启专业版供体验 · 部署到自己服务器需购买授权":"已激活 · 一次买断，终身使用，全部专业功能已解锁"):
     "免费使用中 · 专业版尝鲜价 ¥98 一次性买断，终身使用"});
   $$("[data-pro-lock]").forEach(function(el){el.style.display=pro?"none":""});
   $$("[data-personal-only]").forEach(function(el){el.style.display=pro?"none":""});
   var lg=$("#licGrid");if(lg)lg.classList.toggle("solo",pro);
   $$("[data-pro-badge]").forEach(function(el){el.style.display=pro?"none":""});
   $$("[data-pro-state]").forEach(function(el){el.textContent=pro?"已解锁":"未解锁"});
-  var pb=$("#buyBtnPricing");if(pb)pb.textContent=pro?"已是专业版 · 已激活":"购买专业版 · 前往 Creem 付款";
+  var pb=$("#buyBtnPricing");if(pb)pb.textContent=(pro&&!site.demo_mode)?"已是专业版 · 已激活":"购买专业版 · 前往 Creem 付款";
   var sk=$("[data-storage-kind]");if(sk)sk.textContent=pro?"本地磁盘（对象存储接入中）":"本地磁盘";
   var lic=licInfo&&licInfo.license;
-  $("[data-lic-state]").textContent=pro?"专业版 · 已激活":"个人版 · 无需授权码";
+  $("[data-lic-state]").textContent=pro?(site.demo_mode?"专业版 · 演示站体验中":"专业版 · 已激活"):"个人版 · 无需授权码";
   $("[data-lic-type]").textContent=pro?"专业版 · 终身买断":"免费使用";
   $("[data-lic-key]").textContent=lic&&lic.key_masked?lic.key_masked:"—";
   $("[data-lic-time]").textContent=lic&&lic.activated_at?String(lic.activated_at).slice(0,16).replace('T',' '):"—";
   $("[data-lic-valid]").textContent=pro?"终身有效":"—";
-  $("#licValidate").hidden=!pro;$("#licDeactivate").hidden=!pro;
+  $("#licValidate").hidden=!pro||!!site.demo_mode;$("#licDeactivate").hidden=!pro||!!site.demo_mode;
   renderProviders();
 }
 async function loadLicense(){
@@ -2018,7 +2018,7 @@ $("#licDeactivate").addEventListener("click",async function(){
     toast("授权已停用，可在其他设备重新激活")}catch(e){toast(e.message)}});
 document.addEventListener("click",function(e){
   var buy=e.target.closest("[data-buy]");
-  if(buy&&PLAN==="pro"){e.preventDefault();toast("已经是专业版了，终身使用，无需重复购买")}
+  if(buy&&PLAN==="pro"&&!site.demo_mode){e.preventDefault();toast("已经是专业版了，终身使用，无需重复购买")}
 });
 /* faq */
 $$(".faq-q").forEach(function(q){q.addEventListener("click",function(){
