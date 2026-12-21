@@ -631,7 +631,7 @@ html[data-theme="dark"] .avatar{color:#1c1f14}
         <button class="btn ghost" data-go="admin">查看管理后台</button>
       </div>
       <div class="urlrow">
-        <input id="homeUrl" type="url" placeholder="或粘贴图片 URL，远程抓取上传…" aria-label="图片 URL">
+        <input id="homeUrl" type="url" placeholder="或粘贴图片 URL，远程抓取上传…" aria-label="图片 URL" name="qitu-img-url" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" data-1p-ignore data-lpignore="true" data-form-type="other">
         <button class="btn" id="homeUrlBtn">抓取</button>
       </div>
       <div class="note" id="homeNote">个人版免费使用，专业版尝鲜价 ¥98 一次性买断（Creem 以 $14.99 美元结算），<button class="txt-btn" data-go="pricing" style="padding:2px 2px;min-height:28px;color:var(--accent-ink);font-weight:700">查看价格</button></div>
@@ -690,7 +690,7 @@ html[data-theme="dark"] .avatar{color:#1c1f14}
       <div class="chips" id="galChips"></div>
       <label class="searchbox">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
-        <input id="galSearch" type="search" placeholder="搜索标题或作者…" aria-label="搜索公开图片">
+        <input id="galSearch" type="search" placeholder="搜索标题或作者…" aria-label="搜索公开图片" autocomplete="off" autocapitalize="off" spellcheck="false" data-1p-ignore data-lpignore="true">
       </label>
     </div>
     <div class="photogrid" id="galGrid"></div>
@@ -1012,7 +1012,7 @@ Authorization: Bearer ih_xxxxxxxxxxxxxxxx</pre>
     <div class="brand"><svg class="logo-mark" viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="5" y="5" width="38" height="38" rx="9"/><circle cx="32.5" cy="15.5" r="3.6"/><path d="M11 35.5 20.5 22.5 26 30l4-4.5 7 10"/></svg><span class="brand-text"><span class="bname">栖图</span><span class="bsub">QITU</span></span></div>
     <label class="side-search">
       <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
-      <input id="sideSearch" type="search" placeholder="搜索图片、相册…" aria-label="后台搜索">
+      <input id="sideSearch" type="search" placeholder="搜索图片、相册…" aria-label="后台搜索" autocomplete="off" autocapitalize="off" spellcheck="false" data-1p-ignore data-lpignore="true">
     </label>
     <div class="s-lab">管理</div>
     <nav class="snav" id="snav" aria-label="后台菜单"></nav>
@@ -1103,7 +1103,7 @@ Authorization: Bearer ih_xxxxxxxxxxxxxxxx</pre>
         <p id="adminDropDesc">单张最大 20 MB，原图保存不压缩。</p>
         <div class="drow"><button class="btn accent" data-pick="adminFile">选择图片</button></div>
         <div class="urlrow">
-          <input id="adminUrl" type="url" placeholder="粘贴图片 URL 远程抓取…" aria-label="图片 URL">
+          <input id="adminUrl" type="url" placeholder="粘贴图片 URL 远程抓取…" aria-label="图片 URL" name="qitu-img-url" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" data-1p-ignore data-lpignore="true" data-form-type="other">
           <button class="btn" id="adminUrlBtn">抓取</button>
         </div>
         <div class="note" id="adminNote">上传后立即生成直链，可在「我的图片」里管理。</div>
@@ -1139,7 +1139,7 @@ Authorization: Bearer ih_xxxxxxxxxxxxxxxx</pre>
         <div class="chips" id="mineChips"></div>
         <label class="searchbox">
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
-          <input id="mineSearch" type="search" placeholder="搜索我的图片…" aria-label="搜索我的图片">
+          <input id="mineSearch" type="search" placeholder="搜索我的图片…" aria-label="搜索我的图片" autocomplete="off" autocapitalize="off" spellcheck="false" data-1p-ignore data-lpignore="true">
         </label>
       </div>
       <div class="mygrid" id="mineGrid"></div>
@@ -1157,7 +1157,7 @@ Authorization: Bearer ih_xxxxxxxxxxxxxxxx</pre>
       </div>
       <div class="panel" id="albumForm" hidden style="margin-bottom:28px">
         <div class="formrow">
-          <div class="field"><label for="albumName">相册名称</label><input id="albumName" type="text" placeholder="例如：冬日旅行"></div>
+          <div class="field"><label for="albumName">相册名称</label><input id="albumName" type="text" placeholder="例如：冬日旅行" autocomplete="off" autocapitalize="off" spellcheck="false" data-1p-ignore data-lpignore="true"></div>
           <div class="field"><label for="albumVis">可见性</label><select id="albumVis"><option value="private">私有</option><option value="public">公开</option></select></div>
           <button class="btn accent" id="albumCreate">创建</button>
         </div>
@@ -1180,16 +1180,16 @@ Authorization: Bearer ih_xxxxxxxxxxxxxxxx</pre>
       <div class="two-col">
         <div class="panel">
           <div class="p-head"><h3>对象存储配置</h3><span class="sub" id="providerState"></span></div>
-          <div class="field"><label for="stEndpoint">Endpoint</label><input id="stEndpoint" class="mono" placeholder="https://s3.amazonaws.com / R2 / OSS / COS 的 S3 兼容地址"></div>
+          <div class="field"><label for="stEndpoint">Endpoint</label><input id="stEndpoint" class="mono" placeholder="https://s3.amazonaws.com / R2 / OSS / COS 的 S3 兼容地址" autocomplete="off" autocapitalize="off" spellcheck="false" data-1p-ignore data-lpignore="true"></div>
           <div class="formrow" style="grid-template-columns:1fr 1fr">
-            <div class="field"><label for="stBucket">Bucket / 存储桶</label><input id="stBucket" class="mono" placeholder="qitu-images"></div>
-            <div class="field"><label for="stRegion">区域 Region</label><input id="stRegion" class="mono" placeholder="auto"></div>
+            <div class="field"><label for="stBucket">Bucket / 存储桶</label><input id="stBucket" class="mono" placeholder="qitu-images" autocomplete="off" autocapitalize="off" spellcheck="false" data-1p-ignore data-lpignore="true"></div>
+            <div class="field"><label for="stRegion">区域 Region</label><input id="stRegion" class="mono" placeholder="auto" autocomplete="off" autocapitalize="off" spellcheck="false" data-1p-ignore data-lpignore="true"></div>
           </div>
           <div class="formrow" style="grid-template-columns:1fr 1fr">
-            <div class="field"><label for="stKey">Access Key</label><input id="stKey" class="mono" placeholder="留空表示不修改" autocomplete="off"></div>
-            <div class="field"><label for="stSecret">Secret Key</label><input id="stSecret" type="password" class="mono" placeholder="留空表示不修改" autocomplete="off"></div>
+            <div class="field"><label for="stKey">Access Key</label><input id="stKey" class="mono" placeholder="留空表示不修改" autocomplete="off" data-1p-ignore data-lpignore="true"></div>
+            <div class="field"><label for="stSecret">Secret Key</label><input id="stSecret" type="password" class="mono" placeholder="留空表示不修改" autocomplete="off" data-1p-ignore data-lpignore="true"></div>
           </div>
-          <div class="field"><label for="stPublicBase">公开访问域名（可选）</label><input id="stPublicBase" class="mono" placeholder="https://cdn.example.com（留空用 Endpoint/Bucket）">
+          <div class="field"><label for="stPublicBase">公开访问域名（可选）</label><input id="stPublicBase" class="mono" placeholder="https://cdn.example.com（留空用 Endpoint/Bucket）" autocomplete="off" autocapitalize="off" spellcheck="false" data-1p-ignore data-lpignore="true">
             <div class="hint">开启后新上传的图片存入对象存储，公开图直链走该域名；私有图仍经本站校验。旧图片继续本地访问。</div></div>
           <div style="display:flex;gap:10px">
             <button class="btn accent" id="saveStorageBtn">保存配置</button>
@@ -1198,11 +1198,11 @@ Authorization: Bearer ih_xxxxxxxxxxxxxxxx</pre>
         </div>
         <div class="panel">
           <div class="p-head"><h3>CDN 与防盗链</h3><span class="sub">分发设置</span></div>
-          <div class="field"><label for="cdnDomain">加速域名（可填多个，每行一个）</label><textarea id="cdnDomain" rows="2" class="mono" style="font-size:13px" placeholder="https://img.example.com&#10;https://img2.example.com"></textarea><div class="hint">直链使用第一个域名，其余域名访问图片不会被防盗链拦截。</div></div>
+          <div class="field"><label for="cdnDomain">加速域名（可填多个，每行一个）</label><textarea id="cdnDomain" rows="2" class="mono" style="font-size:13px" placeholder="https://img.example.com&#10;https://img2.example.com" autocomplete="off" autocapitalize="off" spellcheck="false" data-1p-ignore data-lpignore="true"></textarea><div class="hint">直链使用第一个域名，其余域名访问图片不会被防盗链拦截。</div></div>
           <div class="field"><label for="cdnCache">缓存时长</label>
             <select id="cdnCache"><option value="30">30 天</option><option value="90" selected>90 天</option><option value="365">365 天</option></select></div>
           <div class="field"><label for="cdnWhite">防盗链白名单（每行一个域名，留空不限制）</label>
-            <textarea id="cdnWhite" rows="3" class="mono" style="font-size:13px" placeholder="example.com"></textarea></div>
+            <textarea id="cdnWhite" rows="3" class="mono" style="font-size:13px" placeholder="example.com" autocomplete="off" autocapitalize="off" spellcheck="false" data-1p-ignore data-lpignore="true"></textarea></div>
           <div class="switchrow"><div><div class="sw-t">防盗链（Referer 白名单）</div><div class="sw-d">开启后，仅白名单域名可外链图片</div></div>
             <button class="switch" id="refererSwitch" aria-pressed="false" aria-label="防盗链"></button></div>
           <button class="btn accent" id="saveCdnBtn" style="margin-top:16px">保存分发设置</button>
@@ -1227,7 +1227,7 @@ Authorization: Bearer ih_xxxxxxxxxxxxxxxx</pre>
       <div class="panel" style="margin-bottom:28px">
         <div class="p-head"><h3>新建令牌</h3><span class="sub" id="tokSub">个人版最多 1 枚，专业版不限</span></div>
         <div class="formrow">
-          <div class="field"><label for="tokName">名称</label><input id="tokName" type="text" placeholder="例如：PicGo 桌面端"></div>
+          <div class="field"><label for="tokName">名称</label><input id="tokName" type="text" placeholder="例如：PicGo 桌面端" autocomplete="off" autocapitalize="off" spellcheck="false" data-1p-ignore data-lpignore="true"></div>
           <div class="field"><label for="tokScope">权限范围</label>
             <select id="tokScope"><option value="upload">仅上传</option><option value="upload_list">上传 + 列表</option><option value="all" selected>全部（含删除）</option></select></div>
           <button class="btn accent" id="tokCreate">创建令牌</button>
@@ -1280,14 +1280,14 @@ Authorization: Bearer ih_xxxxxxxxxxxxxxxx</pre>
         <div class="p-head"><h3>AI 预审设置</h3><span class="sub" id="aiState">未配置</span></div>
         <p style="color:var(--ink2);font-size:13.5px;margin:0 0 16px">接入任意 OpenAI 兼容的视觉模型接口（OpenAI、通义千问、智谱、DeepSeek 等均可）。开启后，公开图片上传时先由 AI 判断，疑似违规的转人工队列或直接拒绝；私有图片与管理员上传不审。API Key 只保存在你自己的服务器上。</p>
         <div class="formrow" style="grid-template-columns:1fr 1fr">
-          <div class="field"><label for="aiBase">接口地址（Base URL）</label><input id="aiBase" class="mono" placeholder="https://api.openai.com/v1"></div>
-          <div class="field"><label for="aiModel">模型名称</label><input id="aiModel" class="mono" placeholder="gpt-4o-mini"></div>
+          <div class="field"><label for="aiBase">接口地址（Base URL）</label><input id="aiBase" class="mono" placeholder="https://api.openai.com/v1" autocomplete="off" autocapitalize="off" spellcheck="false" data-1p-ignore data-lpignore="true"></div>
+          <div class="field"><label for="aiModel">模型名称</label><input id="aiModel" class="mono" placeholder="gpt-4o-mini" autocomplete="off" autocapitalize="off" spellcheck="false" data-1p-ignore data-lpignore="true"></div>
         </div>
         <div class="formrow" style="grid-template-columns:1fr 1fr">
-          <div class="field"><label for="aiKey">API Key</label><input id="aiKey" type="password" class="mono" placeholder="sk-…（留空表示不修改）" autocomplete="off"></div>
+          <div class="field"><label for="aiKey">API Key</label><input id="aiKey" type="password" class="mono" placeholder="sk-…（留空表示不修改）" autocomplete="off" data-1p-ignore data-lpignore="true"></div>
           <div class="field"><label for="aiAction">疑似违规时</label><select id="aiAction"><option value="pending">转人工审核队列</option><option value="reject">直接拒绝</option></select></div>
         </div>
-        <div class="field"><label for="aiCats">审核类别</label><input id="aiCats" placeholder="色情裸露、暴力血腥、违禁品、广告二维码"></div>
+        <div class="field"><label for="aiCats">审核类别</label><input id="aiCats" placeholder="色情裸露、暴力血腥、违禁品、广告二维码" autocomplete="off" autocapitalize="off" spellcheck="false" data-1p-ignore data-lpignore="true"></div>
         <div style="display:flex;gap:10px;flex-wrap:wrap">
           <button class="btn accent" id="aiSaveBtn">保存 AI 设置</button>
           <button class="btn ghost" id="aiTestBtn">测试连接</button>
@@ -1363,8 +1363,8 @@ Authorization: Bearer ih_xxxxxxxxxxxxxxxx</pre>
       <div class="two-col">
         <div class="panel">
           <div class="p-head"><h3>站点</h3><span class="sub">前台展示</span></div>
-          <div class="field"><label for="setName">站点名称</label><input id="setName" value="栖图 Qitu"></div>
-          <div class="field"><label for="setSlogan">首页标语</label><input id="setSlogan" value="图片有处安放，链接长久有效。"></div>
+          <div class="field"><label for="setName">站点名称</label><input id="setName" value="栖图 Qitu" autocomplete="off" autocapitalize="off" spellcheck="false" data-1p-ignore data-lpignore="true"></div>
+          <div class="field"><label for="setSlogan">首页标语</label><input id="setSlogan" value="图片有处安放，链接长久有效。" autocomplete="off" autocapitalize="off" spellcheck="false" data-1p-ignore data-lpignore="true"></div>
           <div class="field"><label for="setDomain">站点域名</label><input id="setDomain" class="mono" readonly></div>
           <button class="btn accent" id="saveSiteBtn">保存站点设置</button>
         </div>
@@ -1372,7 +1372,7 @@ Authorization: Bearer ih_xxxxxxxxxxxxxxxx</pre>
           <div class="p-head"><h3>上传与账号</h3><span class="sub">全局限制</span></div>
           <div class="formrow" style="grid-template-columns:1fr 1fr">
             <div class="field"><label for="setMax">单张上限（MB）</label><input id="setMax" type="number" value="20"></div>
-            <div class="field"><label for="setBindDomain">绑定域名</label><input id="setBindDomain" class="mono" placeholder="https://img.example.com"></div>
+            <div class="field"><label for="setBindDomain">绑定域名</label><input id="setBindDomain" class="mono" placeholder="https://img.example.com" autocomplete="off" autocapitalize="off" spellcheck="false" data-1p-ignore data-lpignore="true"></div>
           </div>
           <div class="switchrow"><div><div class="sw-t">开放注册</div><div class="sw-d">关闭后仅管理员可创建账号</div></div>
             <button class="switch" id="regOpenSwitch" aria-pressed="true" aria-label="开放注册"></button></div>
@@ -1439,7 +1439,7 @@ Authorization: Bearer ih_xxxxxxxxxxxxxxxx</pre>
         <div class="panel" data-personal-only>
           <div class="p-head"><h3>激活专业版</h3><span class="sub">填入邮箱收到的授权码</span></div>
           <div class="field"><label for="licKey">授权码（License Key）</label>
-            <input id="licKey" class="mono" type="text" placeholder="粘贴 Creem 邮件里的授权码" autocomplete="off" spellcheck="false">
+            <input id="licKey" class="mono" type="text" placeholder="粘贴 Creem 邮件里的授权码" autocomplete="off" spellcheck="false" data-1p-ignore data-lpignore="true">
             <div class="hint">在上方购买后，授权码会发送到付款邮箱；把授权码填到这里激活。仅管理员可激活。</div></div>
           <div style="display:flex;gap:10px;flex-wrap:wrap">
             <button class="btn accent" id="licActivate">激活</button>
