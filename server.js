@@ -3,6 +3,10 @@ const http=require('http'),fs=require('fs'),path=require('path'),crypto=require(
 const {DatabaseSync}=require('node:sqlite');
 let sharp=null; try{sharp=require('sharp')}catch(e){console.warn('sharp unavailable, thumbnails fallback to original')}
 const PORT=+process.env.PORT||3000, HOST=process.env.HOST||'0.0.0.0';
+const DEMO=process.env.DEMO_MODE==='1';
+const DEMO_EMAIL=process.env.DEMO_EMAIL||'demo@qitu.example';
+const DEMO_PASSWORD=process.env.DEMO_PASSWORD||'qitu-demo';
+const isDemoUser=u=>DEMO&&u&&u.email===DEMO_EMAIL;
 const DATA_DIR=process.env.DATA_DIR||path.join(__dirname,'data');
 const UP_DIR=path.join(DATA_DIR,'uploads'), TH_DIR=path.join(DATA_DIR,'thumbs');
 fs.mkdirSync(UP_DIR,{recursive:true}); fs.mkdirSync(TH_DIR,{recursive:true});
@@ -63,6 +67,22 @@ if(process.env.ADMIN_EMAIL&&process.env.ADMIN_PASSWORD&&!db.prepare('SELECT id F
     .run(process.env.ADMIN_USERNAME||'admin',process.env.ADMIN_EMAIL,hashPass(process.env.ADMIN_PASSWORD),1,(+getSettings().default_quota_mb)*1048576);
   console.log('seeded admin',process.env.ADMIN_EMAIL);
 }
+if(DEMO&&!db.prepare('SELECT id FROM users WHERE email=?').get(DEMO_EMAIL)){
+  db.prepare('INSERT INTO users(username,email,pass_hash,is_admin,quota_bytes) VALUES(?,?,?,?,?)')
+    .run('demo',DEMO_EMAIL,hashPass(DEMO_PASSWORD),0,200*1048576);
+  console.log('seeded demo user',DEMO_EMAIL);
+}
+function cleanupDemo(){
+  if(!DEMO)return;
+  const demo=db.prepare('SELECT id FROM users WHERE email=?').get(DEMO_EMAIL);if(!demo)return;
+  const old=db.prepare("SELECT * FROM images WHERE user_id=? AND created_at<datetime('now','-1 day')").all(demo.id);
+  for(const img of old){db.prepare('DELETE FROM images WHERE id=?').run(img.id);
+    if(!db.prepare('SELECT COUNT(*) c FROM images WHERE hash=?').get(img.hash).c){
+      try{fs.unlinkSync(path.join(UP_DIR,img.stored_name))}catch{}
+      if(img.thumb_name)try{fs.unlinkSync(path.join(TH_DIR,img.thumb_name))}catch{}}}
+  if(old.length)console.log('demo cleanup removed',old.length,'images');
+}
+if(DEMO){cleanupDemo();setInterval(cleanupDemo,3600e3).unref()}
 function hashPass(p){const s=crypto.randomBytes(16);const h=crypto.scryptSync(p,s,64);return s.toString('hex')+':'+h.toString('hex')}
 function verifyPass(p,stored){try{const[s,h]=stored.split(':');return crypto.timingSafeEqual(crypto.scryptSync(p,Buffer.from(s,'hex'),64),Buffer.from(h,'hex'))}catch{return false}}
 const b64u=b=>Buffer.from(b).toString('base64url');
@@ -116,8 +136,9 @@ function rateOK(uid,limit){const now=Date.now();const arr=(rateMap.get(uid)||[])
   if(arr.length>=limit)return false;arr.push(now);rateMap.set(uid,arr);return true}
 async function processAndStore(user,buf,originalName,opts){
   const s=getSettings();
-  const maxBytes=(+s.max_file_mb)*1048576;
-  if(buf.length>maxBytes)throw Object.assign(new Error(`文件超过上限 ${s.max_file_mb} MB`),{code:413});
+  const maxBytes=isDemoUser(user)?5*1048576:(+s.max_file_mb)*1048576;
+  if(isDemoUser(user)&&db.prepare('SELECT COUNT(*) c FROM images WHERE user_id=?').get(user.id).c>=100)throw Object.assign(new Error('演示账号图片已达上限（100 张），旧图会在 24 小时后自动清理'),{code:429});
+  if(buf.length>maxBytes)throw Object.assign(new Error(`文件超过上限 ${isDemoUser(user)?5:s.max_file_mb} MB`),{code:413});
   const fmt=sniff(buf);if(!fmt)throw Object.assign(new Error('不是支持的图片文件'),{code:400});
   const allowed=s.allowed_formats.split(',').map(x=>x.trim().toLowerCase());
   if(!allowed.includes(fmt)&&!(fmt==='jpg'&&allowed.includes('jpeg')))throw Object.assign(new Error(`格式 ${fmt} 不在白名单`),{code:400});
@@ -226,8 +247,8 @@ const server=http.createServer(async(req,res)=>{
     m=p.match(/^\/t\/([A-Za-z0-9_-]+)(?:\.\w+)?$/);if(m&&method==='GET')return serveImageFile(req,res,m[1],true);
     if(p==='/api/health')return send(res,200,{ok:true});
     if(p==='/api/site'&&method==='GET'){const s=getSettings();
-      return send(res,200,{site_name:s.site_name,registration_open:s.registration_open==='1',max_file_mb:+s.max_file_mb,allowed_formats:s.allowed_formats,edition:isPro()?'pro':'personal',buy_url:BUY_URL})}
-    if(p==='/api/auth/register'&&method==='POST'){const s=getSettings();
+      return send(res,200,{site_name:s.site_name,registration_open:s.registration_open==='1',max_file_mb:+s.max_file_mb,allowed_formats:s.allowed_formats,edition:isPro()?'pro':'personal',buy_url:BUY_URL,demo_mode:DEMO,demo_email:DEMO?DEMO_EMAIL:null,demo_password:DEMO?DEMO_PASSWORD:null})}
+    if(p==='/api/auth/register'&&method==='POST'){if(DEMO)return err(res,403,'演示站不开放注册，请用演示账号 '+DEMO_EMAIL+' 登录试用');const s=getSettings();
       const userCount=db.prepare('SELECT COUNT(*) c FROM users').get().c;
       if(userCount>0&&!isPro())return err(res,403,'个人版为单管理员，开放多用户注册需要专业版');
       if(s.registration_open!=='1'&&userCount>0)return err(res,403,'注册已关闭');
@@ -251,7 +272,7 @@ const server=http.createServer(async(req,res)=>{
     if(p==='/api/public/images'&&method==='GET'){
       const q='%'+(u.searchParams.get('q')||'')+'%',cat=u.searchParams.get('category')||'';
       const page=Math.max(1,+u.searchParams.get('page')||1),size=Math.min(48,+u.searchParams.get('pageSize')||12);
-      let where="i.visibility='public' AND i.status='approved' AND (i.title LIKE ? OR i.tags LIKE ?)",args=[q,q];
+      let where="i.visibility='public' AND i.status='approved' AND i.user_id NOT IN (SELECT id FROM users WHERE email=?) AND (i.title LIKE ? OR i.tags LIKE ?)",args=[DEMO_EMAIL,q,q];
       if(cat){where+=' AND (a.name=? OR i.tags LIKE ?)';args.push(cat,'%'+cat+'%')}
       const total=db.prepare(`SELECT COUNT(*) c FROM images i LEFT JOIN albums a ON a.id=i.album_id WHERE ${where}`).get(...args).c;
       const rows=db.prepare(`SELECT i.* FROM images i LEFT JOIN albums a ON a.id=i.album_id WHERE ${where} ORDER BY i.id DESC LIMIT ? OFFSET ?`).all(...args,size,(page-1)*size);

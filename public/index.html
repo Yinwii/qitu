@@ -309,7 +309,7 @@ const footer=()=>`<footer>${logoHTML()}<div style="margin-top:10px">栖图 Qitu 
 /* ---------- public pages ---------- */
 async function pageHome(){
   app.innerHTML=topnav()+`<div class="wrap"><section class="hero"><h1>栖图 · 图片栖身之处</h1>
-  <p>自部署图床：拖拽、粘贴或点击选择，上传后立即生成可外链的图片地址，支持 Markdown / HTML / BBCode。个人版免费开源，专业版一次买断。</p></section>
+  <p>自部署图床：拖拽、粘贴或点击选择，上传后立即生成可外链的图片地址，支持 Markdown / HTML / BBCode。个人版免费开源，专业版一次买断。</p>${site.demo_mode?`<div class="card" style="text-align:left;margin-top:18px"><b>栖图官方演示站</b><p class="muted">演示账号 <b>${esc(site.demo_email)}</b> / 密码 <b>${esc(site.demo_password)}</b>，登录后可试上传（单文件限 5MB，演示图片 24 小时后自动清理）。源码在 <a href="https://github.com/slove/qitu" target="_blank" rel="noopener" style="color:var(--accent)">GitHub</a>，专业版 ¥98 一次买断。</p><a class="btn sm" href="#/login">用演示账号登录</a></div>`:''}</section>
   <div class="drop" id="drop"><div class="big">把图片拖到这里，或点击选择</div>
   <div class="muted">支持 ${esc(site.allowed_formats||'jpg/png/gif/webp')}，单文件最大 ${site.max_file_mb||20} MB${me?'':'，登录后上传并保存到你的账号'}</div>
   <input type="file" id="file" accept="image/*" multiple hidden><div id="queue"></div></div>
@@ -427,8 +427,8 @@ function authPanel(right){
 }
 function pageLogin(){
   app.innerHTML=authPanel(`<h3 style="margin:0 0 6px">登录</h3><p class="muted">还没有账号？<a href="#/register" style="color:var(--accent)">去注册</a></p>
-  <label>邮箱或用户名</label><input id="email" autocomplete="username">
-  <label>密码</label><input id="pass" type="password" autocomplete="current-password">
+  ${site.demo_mode?`<p class="badge">演示账号 ${esc(site.demo_email)} / ${esc(site.demo_password)}，已为你填好</p>`:''}<label>邮箱或用户名</label><input id="email" autocomplete="username" value="${site.demo_mode?esc(site.demo_email):''}">
+  <label>密码</label><input id="pass" type="password" autocomplete="current-password" value="${site.demo_mode?esc(site.demo_password):''}">
   <div class="row between" style="margin:14px 0"><label style="margin:0"><input type="checkbox" checked style="width:auto"> 记住我</label>
   <a href="#" onclick="toast('请联系管理员重置密码');return false" class="muted">忘记密码</a></div>
   <button class="btn" id="go" style="width:100%">登录</button><p class="muted" id="msg"></p>`);
@@ -437,7 +437,7 @@ function pageLogin(){
 }
 function pageRegister(){
   app.innerHTML=authPanel(`<h3 style="margin:0 0 6px">注册</h3><p class="muted">已有账号？<a href="#/login" style="color:var(--accent)">去登录</a></p>
-  ${site.registration_open===false?'<p class="badge warn">注册已关闭</p>':''}
+  ${site.demo_mode?'<p class="badge warn">演示站不开放注册，请用演示账号登录</p>':site.registration_open===false?'<p class="badge warn">注册已关闭</p>':''}
   <label>用户名</label><input id="name"><label>邮箱</label><input id="email" type="email">
   <label>密码（至少 8 位）</label><input id="pass" type="password">
   <label style="margin:14px 0"><input type="checkbox" id="agree" style="width:auto"> 同意服务条款与隐私政策</label>
