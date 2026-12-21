@@ -4,8 +4,23 @@
 
 **栖图 Qitu — 图片栖身之处。** 一个可以自部署的图床系统：上传图片，拿到直链。个人版免费开源（AGPL-3.0），专业版一次买断、终身使用。
 
-- 官方演示站：https://img.cangbao.ge
+- 官网：https://slove.github.io/qitu/
+- 官方演示站：https://img.cangbao.ge （演示账号 demo@qitu.example / qitu-demo，可试上传）
 - 购买专业版：https://www.creem.io/product/prod_pt2DM0Afa83IBJzULbldk （尝鲜价 ¥98 一次买断，Creem 以 $14.99 结算）
+
+## 界面预览
+
+![首页](docs/screenshots/home.png)
+
+| 公开图库 | 后台数据概览 |
+|---|---|
+| ![公开图库](docs/screenshots/gallery.jpg) | ![后台数据概览](docs/screenshots/admin.png) |
+
+| 价格页 | 深色首页 |
+|---|---|
+| ![价格页](docs/screenshots/pricing.png) | ![深色首页](docs/screenshots/home-dark.png) |
+
+<p align="center"><img src="docs/screenshots/home-mobile.png" width="320" alt="手机端首页"></p>
 
 ## 功能
 
