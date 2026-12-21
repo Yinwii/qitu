@@ -609,12 +609,12 @@ html[data-theme="dark"] .avatar{color:#1c1f14}
     <section class="hero">
       <div>
         <h1>图片有处安放，<br>链接<em>长久有效</em>。</h1>
-        <p>把图片放进来，拿走一条干净的直链。原图保存、全球 CDN 分发、API 随时接入——为博客、论坛与日常分享而作，不打扰，不压缩你的画质。</p>
+        <p id="heroSlogan">把图片放进来，拿走一条干净的直链。原图保存、对象存储与 CDN 分发、API 随时接入——为博客、论坛与日常分享而作，不打扰，不压缩你的画质。</p>
       </div>
       <div class="hero-meta">
-        <div><div class="num">128 万</div><div class="lab">托管图片</div></div>
-        <div><div class="num">99.9%</div><div class="lab">直链可用率</div></div>
-        <div><div class="num">38 ms</div><div class="lab">平均首字节</div></div>
+        <div><div class="num" id="heroImgCount">—</div><div class="lab">本站公开图片</div></div>
+        <div><div class="num">4 种</div><div class="lab">直链引用格式</div></div>
+        <div><div class="num">自部署</div><div class="lab">数据在自己服务器</div></div>
       </div>
     </section>
 
@@ -644,9 +644,9 @@ html[data-theme="dark"] .avatar{color:#1c1f14}
           <div class="f-foot"><span class="big">3</span><span class="unit">种引用格式</span></div>
         </article>
         <article class="feat">
-          <h3>全球节点分发</h3>
-          <p>图片同步到边缘节点并长期缓存，读者在哪里打开都快；支持自定义域名与防盗链白名单。</p>
-          <div class="f-foot"><span class="big">38</span><span class="unit">ms 平均首字节</span></div>
+          <h3>对象存储与 CDN</h3>
+          <p>专业版可把图片存到 S3、R2、OSS 或 COS，配多域名与防盗链白名单分发，本地磁盘也能直接用。</p>
+          <div class="f-foot"><span class="big">4</span><span class="unit">家对象存储可选</span></div>
         </article>
         <article class="feat">
           <h3>一行代码接入</h3>
@@ -791,6 +791,49 @@ Authorization: Bearer ih_xxxxxxxxxxxxxxxx</pre>
   </div>
 </main>
 
+<!-- ALBUM SHARE -->
+<main class="fpage" id="page-album" hidden>
+  <div class="wrap">
+    <div class="phead">
+      <h1 id="albumShareTitle">相册</h1>
+      <p id="albumShareMeta"></p>
+    </div>
+    <div class="photogrid" id="albumShareGrid"></div>
+    <div class="empty" id="albumShareEmpty" hidden>
+      <div class="e-t">这个相册还没有公开图片</div><div>相册主人公开图片后会出现在这里。</div>
+    </div>
+  </div>
+</main>
+
+<!-- TERMS -->
+<main class="fpage" id="page-terms" hidden>
+  <div class="wrap" style="max-width:860px">
+    <div class="phead"><h1>服务条款</h1><p>使用栖图 Qitu（包括本演示站与自部署的个人版/专业版）即表示你同意以下条款。</p></div>
+    <section class="docsec"><h2>服务性质</h2>
+      <p>栖图是自部署图床软件：个人版以 AGPL-3.0 协议开源，免费使用；专业版为一次性买断的商业授权，终身使用、无订阅。软件部署在你自己的服务器上，图片与账号数据由你自行保管与备份。</p>
+      <p>本演示站仅用于体验功能：演示账号上传的图片 24 小时后自动清理，演示数据不构成任何保存承诺，请勿在此存放重要图片。</p></section>
+    <section class="docsec"><h2>账号与内容</h2>
+      <p>你对自己上传的图片负责，不得上传侵犯他人版权、隐私或违反法律法规的内容。站点管理员有权审核、下架违规图片并封禁违规账号。公开图片会出现在公开图库中；私有图片与私有相册仅账号本人与管理员可见。</p></section>
+    <section class="docsec"><h2>购买与授权</h2>
+      <p>专业版通过 Creem 收银台付款，Creem 作为收款方处理税费、发票与退款。付款后授权码发送到付款邮箱；授权码不过期，一份授权最多同时激活 3 套部署，每套可绑定多个域名。授权码未激活时，可在付款后 14 天内申请退款；已激活的授权不支持退款。</p></section>
+    <section class="docsec"><h2>免责</h2>
+      <p>软件按「现状」提供。部署者应自行做好数据备份；因服务器故障、误删或第三方对象存储服务中断导致的数据丢失，栖图不承担赔偿责任。个人版遵循 AGPL-3.0 协议条款。</p></section>
+  </div>
+</main>
+
+<!-- PRIVACY -->
+<main class="fpage" id="page-privacy" hidden>
+  <div class="wrap" style="max-width:860px">
+    <div class="phead"><h1>隐私说明</h1><p>栖图是自部署软件，你的数据存在你自己的服务器上。我们不运营托管服务，也不收集你的图片。</p></div>
+    <section class="docsec"><h2>本站保存什么</h2>
+      <p>部署本站的服务器会保存：账号邮箱与加密后的密码、你上传的图片与相册、API 令牌的哈希值，以及图片直链的访问日志（时间、流量、来源域名与 IP，用于访问统计与防盗链）。这些数据只存在部署者的服务器上。</p></section>
+    <section class="docsec"><h2>第三方服务</h2>
+      <p>专业版购买通过 Creem 完成，付款信息由 Creem 处理，本站不接触银行卡信息。管理员若开启 AI 预审，公开图片会发送到管理员自己配置的 AI 接口进行识别；若配置对象存储，图片会存放在管理员自己的 S3 / R2 / OSS / COS 存储桶中。演示站的演示账号图片会在 24 小时后自动删除。</p></section>
+    <section class="docsec"><h2>你的权利</h2>
+      <p>你可以随时删除自己的图片、相册与令牌；删除后直链立即失效。账号删除与数据导出请联系本站管理员。部署者作为数据控制者，应遵守所在地区的隐私法规。</p></section>
+  </div>
+</main>
+
 <!-- PRICING -->
 <main class="fpage" id="page-pricing" hidden>
   <div class="wrap">
@@ -893,8 +936,8 @@ Authorization: Bearer ih_xxxxxxxxxxxxxxxx</pre>
         <button class="fl" data-go="admin">进入后台</button>
       </div>
       <div><h4>说明</h4>
-        <button class="fl" data-toast="服务条款页尚未接入">服务条款</button>
-        <button class="fl" data-toast="隐私说明页尚未接入">隐私说明</button>
+        <button class="fl" data-go="terms">服务条款</button>
+        <button class="fl" data-go="privacy">隐私说明</button>
         <a class="fl" href="https://github.com/slove/qitu" target="_blank" rel="noopener">GitHub 开源仓库</a>
       </div>
     </div>
@@ -923,9 +966,9 @@ Authorization: Bearer ih_xxxxxxxxxxxxxxxx</pre>
           <div class="cap"><span id="authPhotoCap">公开图库精选</span><span class="mono" id="authPhotoDim"></span></div>
         </div>
         <div class="auth-stats">
-          <div><div class="num">128 万</div><div class="lab">托管图片</div></div>
-          <div><div class="num">4.6 万</div><div class="lab">注册用户</div></div>
-          <div><div class="num">99.9%</div><div class="lab">直链可用率</div></div>
+          <div><div class="num" id="authImgCount">—</div><div class="lab">本站公开图片</div></div>
+          <div><div class="num" id="authUserCount">—</div><div class="lab">注册用户</div></div>
+          <div><div class="num">自部署</div><div class="lab">数据在自己服务器</div></div>
         </div>
       </section>
       <section class="auth-right">
@@ -940,7 +983,7 @@ Authorization: Bearer ih_xxxxxxxxxxxxxxxx</pre>
             <input id="liPass" type="password" placeholder="请输入密码" autocomplete="current-password"></div>
           <button class="btn accent big" type="submit">登录并进入后台</button>
           <div class="auth-alt">还没有账号？<button type="button" data-auth-tab="register">免费注册</button></div>
-          <div class="auth-note" id="loginNote"></div>
+          <div class="auth-note" id="loginNote"></div><div class="auth-note">忘记密码？本站不发重置邮件，请联系站点管理员在后台「用户管理」里为你重置，登录后可在系统设置里改密码。</div>
         </form>
         <form id="registerForm" hidden>
           <div class="field"><label for="rgName">昵称</label>
@@ -1133,9 +1176,17 @@ Authorization: Bearer ih_xxxxxxxxxxxxxxxx</pre>
       <div class="two-col">
         <div class="panel">
           <div class="p-head"><h3>对象存储配置</h3><span class="sub" id="providerState"></span></div>
-          <div class="field"><label for="stBucket">Bucket / 存储桶</label><input id="stBucket" class="mono" placeholder="qitu-images"></div>
-          <div class="field"><label for="stRegion">区域 Endpoint</label><input id="stRegion" class="mono" placeholder="https://s3.example.com"></div>
-          <div class="field"><label for="stKey">Access Key</label><input id="stKey" class="mono" placeholder="对象存储驱动接入中，暂不保存密钥" disabled></div>
+          <div class="field"><label for="stEndpoint">Endpoint</label><input id="stEndpoint" class="mono" placeholder="https://s3.amazonaws.com / R2 / OSS / COS 的 S3 兼容地址"></div>
+          <div class="formrow" style="grid-template-columns:1fr 1fr">
+            <div class="field"><label for="stBucket">Bucket / 存储桶</label><input id="stBucket" class="mono" placeholder="qitu-images"></div>
+            <div class="field"><label for="stRegion">区域 Region</label><input id="stRegion" class="mono" placeholder="auto"></div>
+          </div>
+          <div class="formrow" style="grid-template-columns:1fr 1fr">
+            <div class="field"><label for="stKey">Access Key</label><input id="stKey" class="mono" placeholder="留空表示不修改" autocomplete="off"></div>
+            <div class="field"><label for="stSecret">Secret Key</label><input id="stSecret" type="password" class="mono" placeholder="留空表示不修改" autocomplete="off"></div>
+          </div>
+          <div class="field"><label for="stPublicBase">公开访问域名（可选）</label><input id="stPublicBase" class="mono" placeholder="https://cdn.example.com（留空用 Endpoint/Bucket）">
+            <div class="hint">开启后新上传的图片存入对象存储，公开图直链走该域名；私有图仍经本站校验。旧图片继续本地访问。</div></div>
           <div style="display:flex;gap:10px">
             <button class="btn accent" id="saveStorageBtn">保存配置</button>
             <button class="btn ghost" id="testStorageBtn">测试连接</button>
@@ -1143,9 +1194,9 @@ Authorization: Bearer ih_xxxxxxxxxxxxxxxx</pre>
         </div>
         <div class="panel">
           <div class="p-head"><h3>CDN 与防盗链</h3><span class="sub">分发设置</span></div>
-          <div class="field"><label for="cdnDomain">加速域名</label><input id="cdnDomain" class="mono" placeholder="https://img.example.com"></div>
+          <div class="field"><label for="cdnDomain">加速域名（可填多个，每行一个）</label><textarea id="cdnDomain" rows="2" class="mono" style="font-size:13px" placeholder="https://img.example.com&#10;https://img2.example.com"></textarea><div class="hint">直链使用第一个域名，其余域名访问图片不会被防盗链拦截。</div></div>
           <div class="field"><label for="cdnCache">缓存时长</label>
-            <select id="cdnCache"><option>30 天</option><option selected>90 天</option><option>365 天</option></select></div>
+            <select id="cdnCache"><option value="30">30 天</option><option value="90" selected>90 天</option><option value="365">365 天</option></select></div>
           <div class="field"><label for="cdnWhite">防盗链白名单（每行一个域名，留空不限制）</label>
             <textarea id="cdnWhite" rows="3" class="mono" style="font-size:13px" placeholder="example.com"></textarea></div>
           <div class="switchrow"><div><div class="sw-t">防盗链（Referer 白名单）</div><div class="sw-d">开启后，仅白名单域名可外链图片</div></div>
@@ -1174,7 +1225,7 @@ Authorization: Bearer ih_xxxxxxxxxxxxxxxx</pre>
         <div class="formrow">
           <div class="field"><label for="tokName">名称</label><input id="tokName" type="text" placeholder="例如：PicGo 桌面端"></div>
           <div class="field"><label for="tokScope">权限范围</label>
-            <select id="tokScope"><option>仅上传</option><option>上传 + 列表</option><option>全部（含删除）</option></select></div>
+            <select id="tokScope"><option value="upload">仅上传</option><option value="upload_list">上传 + 列表</option><option value="all" selected>全部（含删除）</option></select></div>
           <button class="btn accent" id="tokCreate">创建令牌</button>
         </div>
       </div>
@@ -1239,6 +1290,59 @@ Authorization: Bearer ih_xxxxxxxxxxxxxxxx</pre>
         </div>
         <p class="hint" id="aiHint" style="margin-top:12px"></p>
       </div>
+      <div class="panel" style="margin-top:20px">
+        <div class="p-head"><h3>用户举报</h3><span class="sub" id="reportCount"></span></div>
+        <div id="reportList"></div>
+      </div>
+    </section>
+
+    <!-- users -->
+    <section class="apage" id="ap-users">
+      <div class="ahead">
+        <div><h1>用户管理</h1><p>查看用户、调整配额、封禁账号与重置密码。</p></div>
+        <div class="a-act"><button class="btn ghost drawer-btn" data-drawer>☰ 菜单</button></div>
+      </div>
+      <div class="panel">
+        <div class="p-head"><h3>全部用户</h3><span class="sub" id="userCount"></span></div>
+        <div style="overflow-x:auto">
+        <table class="tbl">
+          <thead><tr><th>用户</th><th class="hide-m">注册</th><th>图片</th><th class="hide-m">已用 / 配额</th><th>状态</th><th style="text-align:right">操作</th></tr></thead>
+          <tbody id="userBody"></tbody>
+        </table>
+        </div>
+        <p class="hint" id="userHint" style="margin-top:12px"></p>
+      </div>
+    </section>
+
+    <!-- stats -->
+    <section class="apage" id="ap-stats">
+      <div class="ahead">
+        <div><h1>访问统计</h1><p>近 30 天直链访问量、流量、热门图片与来源域名。</p></div>
+        <div class="a-act"><button class="btn ghost drawer-btn" data-drawer>☰ 菜单</button></div>
+      </div>
+      <div class="stats" style="grid-template-columns:repeat(3,1fr)">
+        <div class="stat"><div class="s-lab2">30 天访问</div><div class="s-num" id="stViews">—</div>
+          <div class="s-foot"><span>直链请求次数</span></div></div>
+        <div class="stat"><div class="s-lab2">30 天流量</div><div class="s-num" id="stBytes">—</div>
+          <div class="s-foot"><span>直链输出字节</span></div></div>
+        <div class="stat"><div class="s-lab2">日均访问</div><div class="s-num" id="stAvg">—</div>
+          <div class="s-foot"><span>次 / 天</span></div></div>
+      </div>
+      <div class="panel" style="margin-bottom:28px">
+        <div class="p-head"><h3>每日访问量</h3><span class="sub">单位：次 / 天</span></div>
+        <div class="bars" id="stBars"></div>
+        <div class="bar-lab" id="stBarLab"><span></span><span></span><span></span></div>
+      </div>
+      <div class="two-col">
+        <div class="panel">
+          <div class="p-head"><h3>热门图片</h3><span class="sub">按浏览量</span></div>
+          <div id="stTop"></div>
+        </div>
+        <div class="panel">
+          <div class="p-head"><h3>来源域名</h3><span class="sub">Referer 排行</span></div>
+          <div id="stRefs"></div>
+        </div>
+      </div>
     </section>
 
     <!-- settings -->
@@ -1273,11 +1377,20 @@ Authorization: Bearer ih_xxxxxxxxxxxxxxxx</pre>
           <div class="switchrow"><div><div class="sw-t">图片水印 <span class="plan-badge" data-pro-badge>专业版</span></div><div class="sw-d">公开图片右下角加站点水印</div></div>
             <button class="switch" id="watermarkSwitch" aria-pressed="false" aria-label="图片水印" data-pro-switch></button></div>
           <div class="switchrow"><div><div class="sw-t">去除品牌标识（白标） <span class="plan-badge" data-pro-badge>专业版</span></div><div class="sw-d">去掉前台页脚的品牌标识，换成你自己的</div></div>
-            <button class="switch" aria-pressed="false" aria-label="去除品牌标识" data-pro-switch></button></div>
+            <button class="switch" id="whiteLabelSwitch" aria-pressed="false" aria-label="去除品牌标识" data-pro-switch></button></div>
           <div class="switchrow"><div><div class="sw-t">多用户与权限 <span class="plan-badge" data-pro-badge>专业版</span></div><div class="sw-d">邀请成员共同管理，按角色分配权限</div></div>
-            <button class="switch" aria-pressed="false" aria-label="多用户与权限" data-pro-switch></button></div>
+            <button class="switch" id="multiUserSwitch" aria-pressed="false" aria-label="多用户与权限" data-pro-switch></button></div>
           <button class="btn accent" id="saveUploadBtn" style="margin-top:16px">保存设置</button>
         </div>
+      </div>
+      <div class="panel" style="margin-top:28px;max-width:560px">
+        <div class="p-head"><h3>修改密码</h3><span class="sub">当前账号</span></div>
+        <div class="formrow" style="grid-template-columns:1fr 1fr">
+          <div class="field"><label for="oldPass">原密码</label><input id="oldPass" type="password" autocomplete="current-password"></div>
+          <div class="field"><label for="newPass">新密码（至少 8 位）</label><input id="newPass" type="password" autocomplete="new-password"></div>
+        </div>
+        <button class="btn accent" id="changePassBtn">修改密码</button>
+        <p class="hint" style="margin-top:12px">忘记密码时请联系管理员在「用户管理」里重置。</p>
       </div>
     </section>
 
@@ -1361,7 +1474,7 @@ Authorization: Bearer ih_xxxxxxxxxxxxxxxx</pre>
 /* 栖图 Qitu — 前端界面，数据全部走真实 API */
 var BUY_URL='https://www.creem.io/product/prod_pt2DM0Afa83IBJzULbldk';
 var site={site_name:'栖图 Qitu',edition:'personal',buy_url:BUY_URL,demo_mode:false,max_file_mb:20,allowed_formats:'jpg,jpeg,png,gif,webp,avif'};
-var me=null, PLAN='personal', licInfo=null;
+var me=null, PLAN='personal', licInfo=null, curDetailId=null;
 var albumsCache=[], mineItems=[], modQueue=[], modPassed=0, modRejected=0;
 var galCat='全部', mineCat='全部', settingsCache=null, curProvider='本地磁盘';
 var PROVIDERS=[
@@ -1378,6 +1491,8 @@ var MENU=[
  ["albums","相册",'<path d="M4 7a2 2 0 0 1 2-2h4l2 2h6a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2z"/>'],
  ["storage","存储与分发",'<ellipse cx="12" cy="5.5" rx="8" ry="2.8"/><path d="M4 5.5v13c0 1.6 3.6 2.8 8 2.8s8-1.2 8-2.8v-13"/><path d="M4 12c0 1.6 3.6 2.8 8 2.8s8-1.2 8-2.8"/>'],
  ["tokens","API 与令牌",'<path d="m8 7-5 5 5 5M16 7l5 5-5 5"/>'],
+ ["users","用户管理",'<circle cx="9" cy="8" r="3.2"/><path d="M3.5 20c.6-3.2 2.8-5 5.5-5s4.9 1.8 5.5 5"/><path d="M16 5.5a3.2 3.2 0 0 1 0 5.8M17.5 15.3c1.7.7 2.7 2.3 3 4.7"/>'],
+ ["stats","访问统计",'<path d="M4 20V12m5.5 8V6M15 20v-9m5 9V9"/>'],
  ["moderation","审核安全",'<path d="M12 3 5 5.8v5.4c0 4.6 3 7.7 7 9.3 4-1.6 7-4.7 7-9.3V5.8z"/><path d="m9 11.5 2.2 2.2L15.5 9.5"/>'],
  ["license","授权",'<circle cx="8" cy="15" r="4.5"/><path d="m11.2 11.8 8.3-8.3M16 7l3 3M13.5 9.5l2.5 2.5"/>'],
  ["settings","系统设置",'<circle cx="12" cy="12" r="3.2"/><path d="M12 2.8v3M12 18.2v3M2.8 12h3M18.2 12h3M5.5 5.5l2.1 2.1M16.4 16.4l2.1 2.1M18.5 5.5l-2.1 2.1M7.6 16.4l-2.1 2.1"/>']
@@ -1427,7 +1542,7 @@ $$(".theme-btn").forEach(function(b){b.addEventListener("click",function(){
   toast(dark?"已切换到浅色主题":"已切换到深色主题")})});
 
 /* navigation */
-var FPAGES=["home","gallery","detail","api","pricing"];
+var FPAGES=["home","gallery","detail","api","pricing","album","terms","privacy"];
 function showFront(page){
   $("#front").classList.add("on");$("#auth").classList.remove("on");$("#admin").classList.remove("on");
   FPAGES.forEach(function(p){$("#page-"+p).hidden=(p!==page)});
@@ -1447,7 +1562,7 @@ function showAdmin(page){
   showApage(page||"overview");window.scrollTo({top:0,left:0,behavior:"instant"});
 }
 var APAGE_LOAD={overview:loadOverview,upload:loadUploadPage,mine:loadMine,albums:loadAlbums,
-  storage:loadStorage,tokens:loadTokens,moderation:loadModeration,license:loadLicense,settings:loadSettings};
+  storage:loadStorage,tokens:loadTokens,users:loadUsers,stats:loadStats,moderation:loadModeration,license:loadLicense,settings:loadSettings};
 function showApage(page){
   $$(".apage").forEach(function(s){s.classList.toggle("on",s.id==="ap-"+page)});
   $$("#snav button").forEach(function(b){b.classList.toggle("act",b.getAttribute("data-apage")===page)});
@@ -1476,7 +1591,7 @@ document.addEventListener("click",function(e){
   var ts=e.target.closest("[data-toast]");
   if(ts){toast(ts.getAttribute("data-toast"));return}
   var pk=e.target.closest("[data-pick]");
-  if(pk){if(!me){showAuth("login");toast(site.demo_mode?"请先用演示账号登录再上传":"请先登录再上传");return}
+  if(pk){if(!me&&!site.guest_upload){showAuth("login");toast(site.demo_mode?"请先用演示账号登录再上传":"请先登录再上传");return}
     document.getElementById(pk.getAttribute("data-pick")).click();return}
   var dr=e.target.closest("[data-drawer]");
   if(dr){openDrawer();return}
@@ -1536,6 +1651,16 @@ async function loadHomeLatest(){
   }catch(e){/* keep silent on home */}
 }
 
+async function openAlbumShare(id){
+  try{var d=await api('/api/public/albums/'+id);
+    $("#albumShareTitle").textContent=d.name;
+    $("#albumShareMeta").textContent="由 "+(d.owner||'')+" 分享 · 共 "+d.items.length+" 张公开图片";
+    $("#albumShareGrid").innerHTML=d.items.map(photoCard).join("");
+    $("#albumShareEmpty").hidden=d.items.length>0;
+    bindDetail($("#albumShareGrid"));showFront("album");
+  }catch(e){toast(e.message)}
+}
+
 /* gallery */
 var galTimer=null;
 async function loadGallery(){
@@ -1558,7 +1683,7 @@ $("#galSearch").addEventListener("input",function(){
 /* detail */
 async function openDetail(publicId){
   try{
-    var p=await api('/api/public/images/'+encodeURIComponent(publicId));
+    var p=await api('/api/public/images/'+encodeURIComponent(publicId));curDetailId=p.public_id;
     $("#dImg").src=p.url;$("#dImg").alt=p.title;
     $("#dTitle").textContent=p.title;
     $("#dBy").textContent="由 "+(p.owner||'')+" 上传 · "+fmtDate(p.created_at)+(p.album_name?" · 相册「"+p.album_name+"」":"");
@@ -1585,7 +1710,13 @@ async function openDetail(publicId){
     showFront("detail");
   }catch(e){toast(e.message)}
 }
-$("#dReport").addEventListener("click",function(){toast("举报已提交，管理员会尽快核查")});
+$("#dReport").addEventListener("click",async function(){
+  if(!curDetailId)return;
+  var reason=prompt("举报原因（可选）：违规内容 / 版权 / 隐私等","");
+  if(reason===null)return;
+  try{await api('/api/public/images/'+encodeURIComponent(curDetailId)+'/report',
+    {method:'POST',body:JSON.stringify({reason:reason})});
+    toast("举报已提交，管理员会尽快核查")}catch(e){toast(e.message)}});
 
 /* api toc */
 $$("#apiToc button").forEach(function(b){b.addEventListener("click",function(){
@@ -1607,10 +1738,11 @@ function addPreviewCard(box,src,name){
 }
 function finishPreview(div,img){
   var linkEl=div.querySelector(".pv-link"),copyBtn=div.querySelector(".btn.accent"),rmBtn=div.querySelector(".btn.ghost");
-  linkEl.textContent=img.url+" · "+fmtSize(img.size)+(img.status==='pending'?" · 待审核":"");
+  linkEl.textContent=img.url+" · "+fmtSize(img.size)+(img.status==='pending'?" · 待审核，审核通过后直链生效":"");
   copyBtn.disabled=false;
   copyBtn.addEventListener("click",function(){copyText(img.url,"直链已复制")});
   rmBtn.addEventListener("click",async function(){
+    if(img.guest){div.remove();toast("已移除预览；游客图片审核通过前不会公开");return}
     try{await api('/api/images/'+img.id,{method:'DELETE'});div.remove();toast("已删除这张图片，直链失效")}
     catch(e){toast(e.message)}});
 }
@@ -1619,7 +1751,7 @@ function failPreview(div,msg){
   div.querySelector(".btn.ghost").addEventListener("click",function(){div.remove()});
 }
 async function handleFiles(box,files,admin){
-  if(!me){showAuth("login");toast(site.demo_mode?"请先用演示账号登录再上传":"请先登录再上传");return}
+  if(!me&&!(site.guest_upload&&!admin)){showAuth("login");toast(site.demo_mode?"请先用演示账号登录再上传":"请先登录再上传");return}
   var imgs=Array.prototype.filter.call(files,function(f){return f.type.indexOf("image/")===0});
   if(!imgs.length){toast("请选择图片文件");return}
   var ok=0;
@@ -1642,7 +1774,7 @@ function wireDrop(dropId,fileId,boxId,admin){
   drop.addEventListener("drop",function(e){handleFiles(box,e.dataTransfer.files,admin)});
   drop.addEventListener("click",function(e){
     if(e.target.closest("button,input,.pv"))return;
-    if(!me){showAuth("login");toast(site.demo_mode?"请先用演示账号登录再上传":"请先登录再上传");return}
+    if(!me&&!(site.guest_upload&&!admin)){showAuth("login");toast(site.demo_mode?"请先用演示账号登录再上传":"请先登录再上传");return}
     file.click()});
   return box;
 }
@@ -1686,6 +1818,9 @@ async function loadUploadPage(){
   if(cur)sel.value=cur;else if(saved&&saved.album)sel.value=saved.album;
   if(saved&&saved.vis)$("#upVis").value=saved.vis;
   $("#adminDropDesc").textContent="单张最大 "+(site.demo_mode&&me&&me.email===site.demo_email?5:site.max_file_mb)+" MB，原图保存不压缩。";
+  try{var st=(await fetchSettings()).settings;
+    setSwitch("upThumbSwitch",st.thumb_enabled!=='0');
+    setSwitch("upExifSwitch",st.strip_exif!=='0')}catch(e){}
   $("#adminNote").textContent=site.demo_mode&&me&&me.email===site.demo_email
     ?"演示账号：单文件限 5 MB，图片 24 小时后自动清理，不进公开图库。"
     :"上传后立即生成直链，可在「我的图片」里管理。";
@@ -1693,7 +1828,7 @@ async function loadUploadPage(){
 
 /* admin menu */
 function renderMenu(){
-  $("#snav").innerHTML=MENU.map(function(m){
+  $("#snav").innerHTML=MENU.filter(function(m){return m[0]!=="users"||(me&&me.is_admin)}).map(function(m){
     var badge=(m[0]==="moderation"&&modQueue.length)?'<span class="badge">'+modQueue.length+'</span>':"";
     return '<button data-apage="'+m[0]+'"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">'+m[2]+'</svg>'+m[1]+badge+'</button>'}).join("");
   var cur=$(".apage.on");var curId=cur?cur.id.replace("ap-",""):"overview";
@@ -1819,13 +1954,22 @@ function renderAlbums(){
     return '<div class="album"><button class="al-ph" data-album="'+esc(a.name)+'" aria-label="打开相册 '+esc(a.name)+'">'+cover+'</button>'+
     '<span class="al-b"><h3>'+esc(a.name)+'</h3><p>'+(a.count?('共 '+fmtSize(a.total_size)+'，最近更新的图片在封面。'):'新建相册，上传图片时可以选择存入这里。')+'</p>'+
     '<span class="al-foot"><span class="n">'+a.count+' <small>张图片</small></span>'+
-    '<span style="display:flex;gap:8px;align-items:center"><span class="tag '+(a.visibility==="public"?"ok":"")+'">'+
+    '<span style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;justify-content:flex-end"><span class="tag '+(a.visibility==="public"?"ok":"")+'">'+
     (a.visibility==="public"?"公开":"私有")+'</span>'+
+    (a.visibility==="public"?'<button class="txt-btn" data-album-share="'+a.id+'">复制分享链接</button>':'')+
+    '<button class="txt-btn" data-album-vis="'+a.id+'" data-vis="'+a.visibility+'">'+(a.visibility==="public"?"设为私有":"设为公开")+'</button>'+
     '<button class="txt-btn danger" data-album-del="'+a.id+'">删除</button></span></span></span></div>'}).join("")
     :'<div class="empty" style="grid-column:1/-1"><div class="e-t">还没有相册</div><div>点右上角「新建相册」创建第一个。</div></div>';
   $$("#albumGrid [data-album]").forEach(function(b){b.addEventListener("click",function(){
     mineCat=b.getAttribute("data-album");showApage("mine");
     toast("已打开相册「"+mineCat+"」的图片")})});
+  $$("#albumGrid [data-album-share]").forEach(function(b){b.addEventListener("click",function(){
+    copyText(location.origin+location.pathname+"#/album/"+b.getAttribute("data-album-share"),"相册分享链接已复制")})});
+  $$("#albumGrid [data-album-vis]").forEach(function(b){b.addEventListener("click",async function(){
+    var next=b.getAttribute("data-vis")==="public"?"private":"public";
+    try{await api('/api/albums/'+b.getAttribute("data-album-vis"),{method:'PATCH',body:JSON.stringify({visibility:next})});
+      await loadAlbums();toast(next==="private"?"相册已设为私有，册内图片不再进公开图库":"相册已设为公开，可分享整册")}
+    catch(e){toast(e.message)}})});
   $$("#albumGrid [data-album-del]").forEach(function(b){b.addEventListener("click",async function(){
     try{await api('/api/albums/'+b.getAttribute("data-album-del"),{method:'DELETE'});
       await loadAlbums();toast("相册已删除，图片已移回未分类")}catch(e){toast(e.message)}})});
@@ -1857,42 +2001,48 @@ function renderProviders(){
   $("#providers").innerHTML=PROVIDERS.map(function(p){
     var sel=p.name===curProvider;
     var proTag=(p.key!=="local"&&PLAN!=="pro")?' <span class="plan-badge">专业版</span>':"";
-    var state=sel?"● 当前使用":(p.key!=="local"?"接入中":p.state);
+    var state=sel?"● 当前使用":(p.key!=="local"?"S3 兼容":"");
     return '<button class="provider'+(sel?" sel":"")+'" data-provider="'+p.name+'"><span class="p-name">'+p.name+proTag+'</span>'+
     '<span class="p-desc">'+p.desc+'</span><span class="p-state">'+state+'</span></button>'}).join("");
   $("#providerState").textContent="当前："+curProvider;
   $$("#providers [data-provider]").forEach(function(b){b.addEventListener("click",function(){
     var name=b.getAttribute("data-provider");
     var p=PROVIDERS.filter(function(x){return x.name===name})[0];
-    if(p.key!=="local"&&PLAN!=="pro"){toast("「"+name+"」是专业版功能，激活后可配置（驱动接入中）");return}
+    if(p.key!=="local"&&PLAN!=="pro"){toast("「"+name+"」是专业版功能，激活后可配置");return}
     curProvider=name;renderProviders();
-    toast(p.key==="local"?"已选择「本地磁盘」，保存配置后生效":"已选择「"+name+"」，填好配置保存（驱动接入中，图片仍存本地）")})});
+    toast(p.key==="local"?"已选择「本地磁盘」，保存配置后生效":"已选择「"+name+"」，填好 Endpoint/Bucket/密钥保存后新上传将存入对象存储")})});
 }
 async function loadStorage(){
   var d=await fetchSettings(),s=d.settings;
   var cur=PROVIDERS.filter(function(p){return p.key===(s.storage_backend||'local')})[0];
   curProvider=cur?cur.name:'本地磁盘';renderProviders();
-  $("#stBucket").value=s.s3_bucket||s.r2_bucket||s.oss_bucket||s.cos_bucket||'';
-  $("#stRegion").value=s.s3_endpoint||s.oss_endpoint||'';
-  $("#cdnDomain").value=s.cdn_domain||'';
+  $("#stBucket").value=s.s3_bucket||'';
+  $("#stEndpoint").value=s.s3_endpoint||'';
+  $("#stRegion").value=s.s3_region||'auto';
+  $("#stPublicBase").value=s.s3_public_base||'';
+  $("#stKey").placeholder=s.s3_access_key_set==='1'?'已保存（留空表示不修改）':'Access Key ID';
+  $("#stSecret").placeholder=s.s3_secret_key_set==='1'?'已保存（留空表示不修改）':'Secret Access Key';
+  $("#cdnDomain").value=(s.cdn_domain||'').split(/[\s,]+/).filter(Boolean).join('\n');
+  $("#cdnCache").value=String(s.cdn_cache_days||90);
   $("#cdnWhite").value=(s.referer_whitelist||'').split(/[\s,]+/).filter(Boolean).join('\n');
   setSwitch("refererSwitch",s.referer_enabled==='1');
   var dis=!me.is_admin;
-  ["stBucket","stRegion","cdnDomain","cdnWhite"].forEach(function(id){document.getElementById(id).disabled=dis});
+  ["stBucket","stEndpoint","stRegion","stKey","stSecret","stPublicBase","cdnDomain","cdnCache","cdnWhite","saveStorageBtn","testStorageBtn","saveCdnBtn"].forEach(function(id){document.getElementById(id).disabled=dis});
 }
 $("#saveStorageBtn").addEventListener("click",async function(){
   var p=PROVIDERS.filter(function(x){return x.name===curProvider})[0];
-  var patch={storage_backend:p.key};
-  if(p.key==='s3'){patch.s3_bucket=$("#stBucket").value.trim();patch.s3_endpoint=$("#stRegion").value.trim()}
-  if(p.key==='r2')patch.r2_bucket=$("#stBucket").value.trim();
-  if(p.key==='oss'){patch.oss_bucket=$("#stBucket").value.trim();patch.oss_endpoint=$("#stRegion").value.trim()}
-  if(p.key==='cos')patch.cos_bucket=$("#stBucket").value.trim();
-  try{await saveSettings(patch,p.key==='local'?"存储配置已保存：本地磁盘":"配置已保存（对象存储驱动接入中，图片仍存本地）");
-    renderProviders()}catch(e){toast(e.message)}});
-$("#testStorageBtn").addEventListener("click",function(){
-  toast(curProvider==="本地磁盘"?"本地磁盘可用，图片直接存服务器":"对象存储驱动接入中，暂无法测试连接")});
+  var patch={storage_backend:p.key,s3_bucket:$("#stBucket").value.trim(),
+    s3_endpoint:$("#stEndpoint").value.trim(),s3_region:$("#stRegion").value.trim()||'auto',
+    s3_access_key:$("#stKey").value.trim(),s3_secret_key:$("#stSecret").value.trim(),
+    s3_public_base:$("#stPublicBase").value.trim()};
+  try{await saveSettings(patch,p.key==='local'?"存储配置已保存：本地磁盘":"对象存储配置已保存，新上传将存入 "+curProvider);
+    $("#stKey").value="";$("#stSecret").value="";renderProviders();loadStorage()}catch(e){toast(e.message)}});
+$("#testStorageBtn").addEventListener("click",async function(){
+  try{var d=await api('/api/storage/test',{method:'POST'});
+    toast(d.backend==='local'?"本地磁盘可用，图片直接存服务器":"对象存储连接正常："+d.bucket)}catch(e){toast(e.message)}});
 $("#saveCdnBtn").addEventListener("click",async function(){
-  try{await saveSettings({cdn_domain:$("#cdnDomain").value.trim(),
+  try{await saveSettings({cdn_domain:$("#cdnDomain").value.split(/\s+/).filter(Boolean).join(','),
+      cdn_cache_days:String($("#cdnCache").value),
       referer_whitelist:$("#cdnWhite").value.split(/\s+/).filter(Boolean).join(','),
       referer_enabled:switchOn("refererSwitch")?'1':'0'},"分发设置已保存")}catch(e){toast(e.message)}});
 
@@ -1902,8 +2052,9 @@ async function loadTokens(){
   $("#tokSub").textContent=PLAN==="pro"?"专业版令牌不限":"个人版最多 1 枚，专业版不限";
   $("#tokCount").textContent=d.items.length+" 枚有效令牌";
   $("#tokBody").innerHTML=d.items.length?d.items.map(function(t){
+    var scopeTxt={upload:'仅上传',upload_list:'上传 + 列表',all:'全部（含删除）'}[t.scope||'all'];
     return '<tr><td style="font-weight:500">'+esc(t.name)+'</td><td class="tok">ih_••••••••</td>'+
-    '<td class="hide-m">全部接口</td><td class="hide-m" style="color:var(--ink3)">'+
+    '<td class="hide-m">'+scopeTxt+'</td><td class="hide-m" style="color:var(--ink3)">'+
     (t.last_used_at?fmtDate(t.last_used_at):"从未使用")+'</td>'+
     '<td><div class="row-act"><button class="txt-btn danger" data-tok-revoke="'+t.id+'">吊销</button></div></td></tr>'}).join("")
     :'<tr><td colspan="5" style="color:var(--ink3)">还没有令牌，在上方新建一枚。</td></tr>';
@@ -1913,7 +2064,7 @@ async function loadTokens(){
 }
 $("#tokCreate").addEventListener("click",async function(){
   var n=$("#tokName").value.trim()||"未命名令牌";
-  try{var d=await api('/api/tokens',{method:'POST',body:JSON.stringify({name:n})});
+  try{var d=await api('/api/tokens',{method:'POST',body:JSON.stringify({name:n,scope:$("#tokScope").value})});
     $("#tokName").value="";await loadTokens();
     $("#newTokVal").value=d.token;$("#newTokBox").classList.add("on");
     toast("令牌「"+n+"」已创建，只显示这一次")}catch(e){toast(e.message)}});
@@ -1929,12 +2080,15 @@ async function loadModeration(){
     $("#modEmpty").querySelector(".e-t").textContent="仅管理员可审核";
     $("#modEmpty").querySelector("div:last-child").textContent="你上传的公开图片会由管理员审核后进入图库。";
     fillAiSettings().catch(function(){});
+    $("#reportList").innerHTML='<p style="color:var(--ink3);margin:4px 0">举报仅管理员可见。</p>';
     return;
   }
   var d=await api('/api/moderation/queue');modQueue=d.items;renderMenu();renderMod();
   try{var s=(await fetchSettings()).settings;
-    setSwitch("modManualSwitch",s.moderation_mode==='manual')}catch(e){}
+    setSwitch("modManualSwitch",s.moderation_mode==='manual');
+    setSwitch("modNewUserSwitch",s.new_user_watch==='1')}catch(e){}
   fillAiSettings().catch(function(){});
+  loadReports().catch(function(){});
 }
 function renderMod(){
   $("#modPending").textContent=modQueue.length;
@@ -1961,6 +2115,23 @@ async function modAction(id,action){
       :("已拒绝「"+(m?m.title:"")+"」，直链已失效"))}catch(e){toast(e.message)}
 }
 
+async function loadReports(){
+  var d=await api('/api/moderation/reports');
+  $("#reportCount").textContent=d.items.length?d.items.length+" 条待处理":"无待处理举报";
+  $("#reportList").innerHTML=d.items.length?d.items.map(function(r){
+    return '<div class="minirow">'+(r.thumb_url?'<img src="'+esc(r.thumb_url)+'" alt="">':'')+
+    '<div style="min-width:0"><div class="t">'+esc(r.title)+'</div><div class="m" style="font-family:var(--sans)">举报原因：'+
+    esc(r.reason||'未填写')+' · '+fmtDate(r.created_at)+'</div></div>'+
+    '<div class="end" style="display:flex;gap:8px"><button class="btn reject sm" data-report-takedown="'+r.id+'">下架图片</button>'+
+    '<button class="btn ghost sm" data-report-ignore="'+r.id+'">忽略</button></div></div>'}).join("")
+    :'<p style="color:var(--ink3);margin:4px 0">没有待处理的举报。</p>';
+  $$("#reportList [data-report-takedown]").forEach(function(b){b.addEventListener("click",function(){reportAction(+b.getAttribute("data-report-takedown"),'takedown')})});
+  $$("#reportList [data-report-ignore]").forEach(function(b){b.addEventListener("click",function(){reportAction(+b.getAttribute("data-report-ignore"),'ignore')})});
+}
+async function reportAction(id,action){
+  try{await api('/api/moderation/reports/'+id,{method:'POST',body:JSON.stringify({action:action})});
+    toast(action==='takedown'?"图片已下架，直链失效":"举报已忽略");loadReports()}catch(e){toast(e.message)}
+}
 async function fillAiSettings(){
   var s=(await fetchSettings()).settings;
   $("#aiBase").value=s.ai_api_base||'https://api.openai.com/v1';
@@ -1982,28 +2153,107 @@ $("#aiSaveBtn").addEventListener("click",async function(){
 $("#aiTestBtn").addEventListener("click",async function(){
   try{var d=await api('/api/moderation/ai-test',{method:'POST'});toast("AI 接口连接正常，模型 "+d.model)}catch(e){toast(e.message)}});
 
+/* users */
+async function loadUsers(){
+  if(!me.is_admin){$("#userBody").innerHTML='<tr><td colspan="6" style="color:var(--ink3)">仅管理员可管理用户。</td></tr>';return}
+  var d=await api('/api/admin/users');
+  $("#userCount").textContent="共 "+d.items.length+" 个用户";
+  $("#userHint").textContent="封禁后该用户不能登录、令牌立即失效；重置密码会生成临时密码，只显示一次。";
+  $("#userBody").innerHTML=d.items.map(function(u){
+    var status=u.banned?'<span class="tag wait">已封禁</span>':(u.is_admin?'<span class="tag ok">管理员</span>':'<span class="tag">正常</span>');
+    var self=u.id===me.id;
+    return '<tr><td><div style="font-weight:500">'+esc(u.username)+(self?'（你）':'')+'</div>'+
+    '<div style="color:var(--ink3);font-size:12.5px">'+esc(u.email)+'</div></td>'+
+    '<td class="hide-m" style="color:var(--ink3)">'+fmtDate(u.created_at)+'</td>'+
+    '<td>'+fmtNum(u.image_count)+' 张</td>'+
+    '<td class="hide-m">'+fmtSize(u.used_bytes)+' / '+fmtSize(u.quota_bytes)+'</td>'+
+    '<td>'+status+'</td>'+
+    '<td><div class="row-act" style="flex-wrap:wrap;justify-content:flex-end">'+
+    '<button class="txt-btn" data-user-quota="'+u.id+'">改配额</button>'+
+    '<button class="txt-btn" data-user-reset="'+u.id+'">重置密码</button>'+
+    (self?'':'<button class="txt-btn" data-user-admin="'+u.id+'" data-v="'+(u.is_admin?0:1)+'">'+(u.is_admin?'取消管理员':'设为管理员')+'</button>')+
+    (self?'':'<button class="txt-btn" data-user-ban="'+u.id+'" data-v="'+(u.banned?0:1)+'">'+(u.banned?'解封':'封禁')+'</button>')+
+    (u.is_admin||self?'':'<button class="txt-btn danger" data-user-del="'+u.id+'" data-name="'+esc(u.username)+'">删除</button>')+
+    '</div></td></tr>'}).join("");
+  $$("#userBody [data-user-quota]").forEach(function(b){b.addEventListener("click",async function(){
+    var v=prompt("新的存储配额（MB）：","1024");if(v===null)return;
+    try{await api('/api/admin/users/'+b.getAttribute("data-user-quota"),{method:'PATCH',body:JSON.stringify({quota_mb:+v})});
+      toast("配额已更新");loadUsers()}catch(e){toast(e.message)}})});
+  $$("#userBody [data-user-reset]").forEach(function(b){b.addEventListener("click",async function(){
+    try{var d=await api('/api/admin/users/'+b.getAttribute("data-user-reset")+'/reset-password',{method:'POST'});
+      prompt("临时密码（只显示这一次，请转交用户）：",d.temp_password)}catch(e){toast(e.message)}})});
+  $$("#userBody [data-user-admin]").forEach(function(b){b.addEventListener("click",async function(){
+    try{await api('/api/admin/users/'+b.getAttribute("data-user-admin"),{method:'PATCH',
+      body:JSON.stringify({is_admin:b.getAttribute("data-v")==="1"})});toast("管理员权限已更新");loadUsers()}catch(e){toast(e.message)}})});
+  $$("#userBody [data-user-ban]").forEach(function(b){b.addEventListener("click",async function(){
+    try{await api('/api/admin/users/'+b.getAttribute("data-user-ban"),{method:'PATCH',
+      body:JSON.stringify({banned:b.getAttribute("data-v")==="1"})});
+      toast(b.getAttribute("data-v")==="1"?"用户已封禁":"用户已解封");loadUsers()}catch(e){toast(e.message)}})});
+  $$("#userBody [data-user-del]").forEach(function(b){b.addEventListener("click",async function(){
+    if(!confirm("删除用户「"+b.getAttribute("data-name")+"」及其全部图片？此操作不可恢复。"))return;
+    try{var d=await api('/api/admin/users/'+b.getAttribute("data-user-del"),{method:'DELETE'});
+      toast("用户已删除，连带删除 "+d.deleted_images+" 张图片");loadUsers()}catch(e){toast(e.message)}})});
+}
+
+/* stats */
+async function loadStats(){
+  var d=await api('/api/stats/detail?days=30');
+  $("#stViews").textContent=fmtNum(d.total_views);
+  var by=fmtSize(d.total_bytes).split(' ');
+  $("#stBytes").innerHTML=esc(by[0])+' <small>'+esc(by[1]||'')+'</small>';
+  $("#stAvg").textContent=fmtNum(Math.round(d.total_views/30));
+  var series=d.series||[],max=Math.max.apply(null,series.map(function(x){return x.views}).concat([1]));
+  $("#stBars").innerHTML=series.map(function(x,i){
+    return '<div class="bar'+(i>=series.length-3?" hot":"")+'" style="height:'+
+      Math.max(3,Math.round(x.views/max*100))+'%" title="'+x.date+' · '+x.views+' 次 · '+fmtSize(x.bytes)+'"></div>'}).join("");
+  if(series.length){var lab=$("#stBarLab").children;
+    lab[0].textContent=series[0].date.slice(5);
+    lab[1].textContent=series[Math.floor(series.length/2)].date.slice(5);
+    lab[2].textContent=series[series.length-1].date.slice(5)}
+  $("#stTop").innerHTML=d.top.length?d.top.map(function(p){
+    return '<div class="minirow"><img src="'+esc(p.thumb_url)+'" alt=""><div style="min-width:0"><div class="t">'+esc(p.title)+'</div>'+
+    '<div class="m">'+esc(p.owner||'')+' · '+fmtSize(p.size)+'</div></div>'+
+    '<div class="end"><span class="tag ok">浏览 '+fmtNum(p.views)+'</span></div></div>'}).join("")
+    :'<p style="color:var(--ink3);margin:4px 0">还没有图片。</p>';
+  $("#stRefs").innerHTML=d.referers.length?d.referers.map(function(r){
+    return '<div class="kv"><span class="k mono" style="font-size:13px">'+esc(r.host)+'</span>'+
+    '<span class="v">'+fmtNum(r.views)+' 次 · '+fmtSize(r.bytes)+'</span></div>'}).join("")
+    :'<p style="color:var(--ink3);margin:4px 0">暂无外链来源记录。</p>';
+}
+
 /* settings page */
 async function loadSettings(){
   var d=await fetchSettings(),s=d.settings;
   $("#setName").value=s.site_name||'栖图 Qitu';
+  $("#setSlogan").value=s.slogan||'';
   $("#setDomain").value=location.host;
   $("#setMax").value=s.max_file_mb||20;
   $("#setBindDomain").value=s.cdn_domain||'';
   setSwitch("regOpenSwitch",s.registration_open==='1');
+  setSwitch("guestUpSwitch",s.guest_upload==='1');
   setSwitch("watermarkSwitch",s.watermark_enabled==='1');
+  setSwitch("whiteLabelSwitch",s.white_label==='1');
+  setSwitch("multiUserSwitch",s.registration_open==='1');
   var dis=!me.is_admin;
   ["setName","setSlogan","setMax","setBindDomain"].forEach(function(id){
     document.getElementById(id).disabled=dis});
   if(dis)toast("系统设置仅管理员可修改，你当前为只读");
 }
 $("#saveSiteBtn").addEventListener("click",async function(){
-  try{await saveSettings({site_name:$("#setName").value.trim()},"站点设置已保存");
-    site.site_name=$("#setName").value.trim();document.title=site.site_name+" · 图片栖身之处";
+  try{await saveSettings({site_name:$("#setName").value.trim(),slogan:$("#setSlogan").value.trim()},"站点设置已保存");
+    site.site_name=$("#setName").value.trim();site.slogan=$("#setSlogan").value.trim();
+    document.title=site.site_name+" · 图片栖身之处";paintSiteTexts();
   }catch(e){toast(e.message)}});
+$("#changePassBtn").addEventListener("click",async function(){
+  try{await api('/api/auth/change-password',{method:'POST',body:JSON.stringify(
+    {old_password:$("#oldPass").value,new_password:$("#newPass").value})});
+    $("#oldPass").value="";$("#newPass").value="";toast("密码已修改，下次登录用新密码")}catch(e){toast(e.message)}});
 $("#saveUploadBtn").addEventListener("click",async function(){
   try{await saveSettings({max_file_mb:String($("#setMax").value||20),
       cdn_domain:$("#setBindDomain").value.trim(),
       registration_open:switchOn("regOpenSwitch")?'1':'0',
+      guest_upload:switchOn("guestUpSwitch")?'1':'0',
+      white_label:switchOn("whiteLabelSwitch")?'1':'0',
       watermark_enabled:switchOn("watermarkSwitch")?'1':'0',
       watermark_text:$("#setName").value.trim()},"上传与账号设置已保存");
     site.max_file_mb=+$("#setMax").value||20;paintSiteTexts();
@@ -2022,7 +2272,7 @@ function renderPlan(){
   $$("[data-pro-badge]").forEach(function(el){el.style.display=pro?"none":""});
   $$("[data-pro-state]").forEach(function(el){el.textContent=pro?"已解锁":"未解锁"});
   var pb=$("#buyBtnPricing");if(pb)pb.textContent=(pro&&!site.demo_mode)?"已是专业版 · 已激活":"购买专业版 · 前往 Creem 付款";
-  var sk=$("[data-storage-kind]");if(sk)sk.textContent=pro?"本地磁盘（对象存储接入中）":"本地磁盘";
+  var sk=$("[data-storage-kind]");if(sk)sk.textContent=(settingsCache&&settingsCache.storage_backend&&settingsCache.storage_backend!=="local")?("对象存储（"+settingsCache.storage_backend.toUpperCase()+"）"):"本地磁盘";
   var lic=licInfo&&licInfo.license;
   $("[data-lic-state]").textContent=pro?(site.demo_mode?"专业版 · 演示站体验中":"专业版 · 已激活"):"个人版 · 无需授权码";
   $("[data-lic-type]").textContent=pro?"专业版 · 终身买断":"免费使用";
@@ -2081,15 +2331,29 @@ $$(".switch").forEach(function(sw){sw.addEventListener("click",function(){
       .then(function(){fillAiSettings()})
       .catch(function(e){sw.setAttribute("aria-pressed",on2?"true":"false");toast(e.message)});
     return}
-  if(id==="modNewUserSwitch"){toast("新用户观察期暂未接入");return}
-  if(id==="guestUpSwitch"){toast("游客上传暂未开放，请登录后上传");return}
-  if((id==="regOpenSwitch"||id==="watermarkSwitch"||id==="refererSwitch"||id==="modManualSwitch")&&me&&!me.is_admin){
+  if((id==="regOpenSwitch"||id==="watermarkSwitch"||id==="refererSwitch"||id==="modManualSwitch"||
+      id==="modNewUserSwitch"||id==="guestUpSwitch"||id==="whiteLabelSwitch"||id==="multiUserSwitch"||
+      id==="upThumbSwitch"||id==="upExifSwitch")&&me&&!me.is_admin){
     toast("仅管理员可修改系统设置");return}
   var on=sw.getAttribute("aria-pressed")==="true";
   sw.setAttribute("aria-pressed",on?"false":"true");
-  if(id==="modManualSwitch"){
-    saveSettings({moderation_mode:on?'off':'manual'},
-      on?"已关闭先审后发，公开图片直接进图库":"已开启先审后发，公开图片需审核后进图库")
+  if(id==="modManualSwitch"||id==="modNewUserSwitch"||id==="guestUpSwitch"||
+     id==="whiteLabelSwitch"||id==="multiUserSwitch"||id==="upThumbSwitch"||id==="upExifSwitch"){
+    var patch={},msg="";
+    if(id==="modManualSwitch"){patch={moderation_mode:on?'off':'manual'};
+      msg=on?"已关闭先审后发，公开图片直接进图库":"已开启先审后发，公开图片需审核后进图库"}
+    if(id==="modNewUserSwitch"){patch={new_user_watch:on?'0':'1'};
+      msg=on?"新用户观察期已关闭":"新用户观察期已开启：注册 7 天内公开上传进人工队列"}
+    if(id==="guestUpSwitch"){patch={guest_upload:on?'0':'1'};
+      msg=on?"游客上传已关闭":"游客上传已开启：未登录可上传，自动进审核队列"}
+    if(id==="whiteLabelSwitch"){patch={white_label:on?'0':'1'};
+      msg=on?"已恢复品牌标识":"已去除品牌标识，刷新前台可见"}
+    if(id==="multiUserSwitch"){patch={registration_open:on?'0':'1'};setSwitch("regOpenSwitch",!on);
+      msg=on?"已关闭开放注册":"已开启多用户注册"}
+    if(id==="upThumbSwitch"){patch={thumb_enabled:on?'0':'1'};msg=on?"已关闭自动缩略图":"已开启自动缩略图"}
+    if(id==="upExifSwitch"){patch={strip_exif:on?'0':'1'};msg=on?"已保留 EXIF 信息":"已开启去除 EXIF 信息"}
+    saveSettings(patch,msg).then(function(){if(id==="guestUpSwitch")site.guest_upload=!on;
+        if(id==="whiteLabelSwitch"){site.white_label=!on;paintSiteTexts()}})
       .catch(function(e){sw.setAttribute("aria-pressed",on?"true":"false");toast(e.message)});
     return;
   }
@@ -2099,17 +2363,22 @@ $$(".switch").forEach(function(sw){sw.addEventListener("click",function(){
 
 /* site texts / demo adaptation */
 function paintSiteTexts(){
+  if(site.slogan)$("#heroSlogan").textContent=site.slogan;
+  if(site.public_images!==undefined){$("#heroImgCount").textContent=fmtNum(site.public_images);
+    $("#authImgCount").textContent=fmtNum(site.public_images)}
+  if(site.total_users!==undefined)$("#authUserCount").textContent=fmtNum(site.total_users);
   var formats=(site.allowed_formats||'jpg,jpeg,png,gif,webp,avif').toUpperCase().replace(/,/g,' / ');
   $("#homeDropDesc").textContent="支持 "+formats+"，单张最大 "+
     (site.demo_mode?5:site.max_file_mb)+" MB；也可以直接粘贴剪贴板里的图片。";
   $$("[data-maxfile]").forEach(function(el){el.textContent=site.max_file_mb});
   $$("[data-host]").forEach(function(el){el.textContent=location.host});
+  if(site.white_label&&!site.demo_mode)$("#footNote").textContent=site.site_name||"";
   if(site.demo_mode){
     $("#homeNote").innerHTML="栖图官方演示站：演示账号 <b>"+esc(site.demo_email)+"</b> / 密码 <b>"+
       esc(site.demo_password)+"</b>，登录后可试上传（单文件限 5 MB，演示图片 24 小时后自动清理，不进公开图库）。源码在 "+
       '<a href="https://github.com/slove/qitu" target="_blank" rel="noopener" style="color:var(--accent-ink);font-weight:700">GitHub</a>'+
       "，专业版尝鲜价 ¥98 一次性买断。";
-    $("#footNote").textContent="栖图官方演示站 · 个人版 AGPL-3.0 开源";
+    $("#footNote").textContent=site.white_label?(site.site_name||""):"栖图官方演示站 · 个人版 AGPL-3.0 开源";
     $("#liEmail").value=site.demo_email;$("#liPass").value=site.demo_password;
     $("#loginNote").textContent="演示站账号已为你填好："+site.demo_email+" / "+site.demo_password+"，点登录即可试用。";
     $("#registerHint").textContent="演示站不开放注册，请用演示账号 "+site.demo_email+" 登录试用。";
@@ -2134,8 +2403,9 @@ function replaceOrigin(){
   $$("[data-buy]").forEach(function(a){a.href=site.buy_url||BUY_URL});
   paintSiteTexts();renderPlan();
   try{me=(await api('/api/me')).user}catch(e){me=null}
-  paintUser();
-  loadHomeLatest();
+  paintUser();renderMenu();
+  var am=location.hash.match(/^#\/album\/(\d+)$/);
+  if(am)openAlbumShare(am[1]);else loadHomeLatest();
 })();
 
 </script>
