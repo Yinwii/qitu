@@ -104,6 +104,10 @@ html[data-theme="dark"] .btn.accent{color:#1c1f14}
 .pv .pv-link{font-family:var(--mono);font-size:11px;color:var(--ink3);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .pv .pv-act{margin-top:auto;display:flex;gap:8px}
 .pv .pv-act .btn{flex:1}
+.pv .pv-prog{display:flex;align-items:center;gap:8px}
+.pv .pv-track{flex:1;height:4px;background:var(--line);border-radius:2px;overflow:hidden}
+.pv .pv-bar{height:100%;width:0;background:var(--accent);border-radius:2px;transition:width .15s ease}
+.pv .pv-pct{font-family:var(--mono);font-size:11px;color:var(--ink3);min-width:34px;text-align:right}
 
 /* sections */
 .sec{padding:52px 0 8px}
@@ -1729,14 +1733,37 @@ function uploadOpts(admin){
   if(!admin)return{visibility:'public'};
   return{visibility:$("#upVis").value,album_id:$("#upAlbum").value||''};
 }
-function addPreviewCard(box,src,name){
+function addPreviewCard(box,src,name,withProg){
   var div=document.createElement("div");div.className="pv";
   div.innerHTML='<img src="'+esc(src)+'" alt="'+esc(name)+'"><div class="pv-b">'+
-    '<div class="pv-name">'+esc(name)+'</div><div class="pv-link">上传中…</div>'+
+    '<div class="pv-name">'+esc(name)+'</div><div class="pv-link">'+(withProg===false?'处理中…':'等待上传…')+'</div>'+
+    (withProg===false?'':'<div class="pv-prog"><div class="pv-track"><div class="pv-bar"></div></div><span class="pv-pct">0%</span></div>')+
     '<div class="pv-act"><button class="btn accent sm" disabled>复制直链</button><button class="btn ghost sm">移除</button></div></div>';
   box.prepend(div);return div;
 }
+function setProgress(div,pct,label){
+  var bar=div.querySelector(".pv-bar"),pctEl=div.querySelector(".pv-pct");
+  if(bar)bar.style.width=pct+"%";
+  if(pctEl)pctEl.textContent=pct+"%";
+  if(label)div.querySelector(".pv-link").textContent=label;
+}
+function uploadWithProgress(fd,div){
+  return new Promise(function(resolve,reject){
+    var xhr=new XMLHttpRequest();
+    xhr.open('POST','/api/upload');
+    xhr.upload.onprogress=function(e){
+      if(e.lengthComputable)setProgress(div,Math.round(e.loaded/e.total*100),'上传中…')};
+    xhr.upload.onload=function(){setProgress(div,100,'处理中…')};
+    xhr.onload=function(){
+      var d={};try{d=JSON.parse(xhr.responseText||'{}')}catch(e){}
+      if(xhr.status>=200&&xhr.status<300)resolve(d);
+      else reject(new Error(d.error||('请求失败（'+xhr.status+'）')))};
+    xhr.onerror=function(){reject(new Error('网络错误，上传中断'))};
+    xhr.send(fd);
+  });
+}
 function finishPreview(div,img){
+  var prog=div.querySelector(".pv-prog");if(prog)prog.remove();
   var linkEl=div.querySelector(".pv-link"),copyBtn=div.querySelector(".btn.accent"),rmBtn=div.querySelector(".btn.ghost");
   linkEl.textContent=img.url+" · "+fmtSize(img.size)+(img.status==='pending'?" · 待审核，审核通过后直链生效":"");
   copyBtn.disabled=false;
@@ -1747,6 +1774,7 @@ function finishPreview(div,img){
     catch(e){toast(e.message)}});
 }
 function failPreview(div,msg){
+  var prog=div.querySelector(".pv-prog");if(prog)prog.remove();
   div.querySelector(".pv-link").textContent="上传失败："+msg;
   div.querySelector(".btn.ghost").addEventListener("click",function(){div.remove()});
 }
@@ -1754,17 +1782,23 @@ async function handleFiles(box,files,admin){
   if(!me&&!(site.guest_upload&&!admin)){showAuth("login");toast(site.demo_mode?"请先用演示账号登录再上传":"请先登录再上传");return}
   var imgs=Array.prototype.filter.call(files,function(f){return f.type.indexOf("image/")===0});
   if(!imgs.length){toast("请选择图片文件");return}
-  var ok=0;
-  for(var i=0;i<imgs.length;i++){
-    var f=imgs[i],div=addPreviewCard(box,URL.createObjectURL(f),f.name);
-    try{var fd=new FormData();fd.append('file',f);
-      var opts=uploadOpts(admin);
-      Object.keys(opts).forEach(function(k){if(opts[k])fd.append(k,opts[k])});
-      var img=await api('/api/upload',{method:'POST',body:fd});
-      finishPreview(div,img);ok++;
-    }catch(e){failPreview(div,e.message)}
+  var ok=0,fail=0,idx=0;
+  var cards=imgs.map(function(f){return{f:f,div:addPreviewCard(box,URL.createObjectURL(f),f.name)}});
+  async function worker(){
+    while(idx<cards.length){
+      var c=cards[idx++];
+      try{var fd=new FormData();fd.append('file',c.f);
+        var opts=uploadOpts(admin);
+        Object.keys(opts).forEach(function(k){if(opts[k])fd.append(k,opts[k])});
+        var img=await uploadWithProgress(fd,c.div);
+        finishPreview(c.div,img);ok++;
+      }catch(e){failPreview(c.div,e.message);fail++}
+    }
   }
-  if(ok)toast("已上传 "+ok+" 张，直链可直接复制使用");
+  await Promise.all([worker(),worker(),worker()]);
+  if(ok&&!fail)toast("已上传 "+ok+" 张，直链可直接复制使用");
+  else if(ok&&fail)toast("上传完成：成功 "+ok+" 张，失败 "+fail+" 张");
+  else if(fail)toast("上传失败 "+fail+" 张，原因见卡片提示");
 }
 function wireDrop(dropId,fileId,boxId,admin){
   var drop=document.getElementById(dropId),file=document.getElementById(fileId),box=document.getElementById(boxId);
@@ -1793,7 +1827,7 @@ function wireUrl(btnId,inputId,box,admin){
     if(!me){showAuth("login");toast(site.demo_mode?"请先用演示账号登录再上传":"请先登录再上传");return}
     var v=document.getElementById(inputId).value.trim();
     if(!/^https?:\/\/.+/i.test(v)){toast("请先粘贴一个有效的图片 URL");return}
-    var div=addPreviewCard(box,v,v.split("/").pop().split("?")[0]||"远程图片");
+    var div=addPreviewCard(box,v,v.split("/").pop().split("?")[0]||"远程图片",false);
     try{var opts=uploadOpts(admin);
       var img=await api('/api/upload/url',{method:'POST',body:JSON.stringify(
         {url:v,visibility:opts.visibility,album_id:opts.album_id||undefined})});
