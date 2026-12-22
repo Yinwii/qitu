@@ -8,23 +8,23 @@
 
 - Website: https://slove.github.io/qitu/
 - Live demo: https://img.cangbao.ge (demo account `demo@qitu.example` / `qitu-demo`, try uploading)
-- Buy Pro: https://www.creem.io/product/prod_pt2DM0Afa83IBJzULbldk (launch price ¥98 one-time, billed as $14.99 via Creem; Alipay, cards, Apple Pay and Google Pay accepted)
+- Buy Pro: https://www.creem.io/product/prod_pt2DM0Afa83IBJzULbldk (launch price $14.99 one-time via Creem; Alipay, cards, Apple Pay and Google Pay accepted)
 
 The interface is bilingual (中文 / English) — switch in the top-right corner; it follows your browser language on first visit.
 
 ## Screenshots
 
-![Home](docs/screenshots/home.png)
+![Home](docs/screenshots/en/home.png)
 
 | Public gallery | Admin overview |
 |---|---|
-| ![Public gallery](docs/screenshots/gallery.jpg) | ![Admin overview](docs/screenshots/admin.png) |
+| ![Public gallery](docs/screenshots/en/gallery.jpg) | ![Admin overview](docs/screenshots/en/admin.png) |
 
 | Pricing | Dark home |
 |---|---|
-| ![Pricing](docs/screenshots/pricing.png) | ![Dark home](docs/screenshots/home-dark.png) |
+| ![Pricing](docs/screenshots/en/pricing.png) | ![Dark home](docs/screenshots/en/home-dark.png) |
 
-<p align="center"><img src="docs/screenshots/home-mobile.png" width="320" alt="Mobile home"></p>
+<p align="center"><img src="docs/screenshots/en/home-mobile.png" width="320" alt="Mobile home"></p>
 
 ## Features
 
@@ -37,7 +37,7 @@ The interface is bilingual (中文 / English) — switch in the top-right corner
 
 ## Personal vs Pro
 
-| | Personal (free) | Pro (¥98 one-time) |
+| | Personal (free) | Pro ($14.99 one-time) |
 |---|---|---|
 | License | AGPL-3.0 open source | Commercial license; closed-source parts are not in this repo |
 | Users | Single admin | Multiple users & open registration |
@@ -48,7 +48,7 @@ The interface is bilingual (中文 / English) — switch in the top-right corner
 | Anti-hotlinking | Basic Referer allowlist | Advanced |
 | Moderation & stats | Manual moderation, basic stats | AI moderation (your own OpenAI-compatible API), analytics |
 | Branding | Qitu branding kept | White-label (remove branding) |
-| Price | ¥0 | Launch price ¥98 one-time, lifetime use, no subscription |
+| Price | $0 | Launch price $14.99 one-time, lifetime use, no subscription |
 
 After purchase, Creem emails you a license key (also shown on the order confirmation page). Paste it into the License page of your own Qitu admin to activate — same install, no reinstall, no data migration. The key never expires and can be active on up to 3 deployments at once. You can also start with Personal and upgrade later from the entry in the admin sidebar.
 
