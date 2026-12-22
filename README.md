@@ -1,5 +1,7 @@
 # 栖图 Qitu
 
+**简体中文** · [English](README.en.md)
+
 ![栖图 Qitu](public/logo.svg)
 
 **栖图 Qitu — 图片栖身之处。** 一个可以自部署的图床系统：上传图片，拿到直链。个人版免费开源（AGPL-3.0），专业版一次买断、终身使用。
